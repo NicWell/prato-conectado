@@ -75,8 +75,8 @@ def decidir_cadastro(db: Session, administrador, perfil, cadastro_id, dados):
                                .values(status_verificacao=dados.decisao).execution_options(synchronize_session=False))
         if resultado.rowcount != 1:
             raise HTTPException(409, "Este cadastro já foi analisado. Atualize a consulta.")
-        comprovante = comprovantes.consultar(db, modelo, cadastro_id)
-        comprovante_atual_id = comprovante.id if comprovante else None
+        comprovante = comprovantes.bloquear_atual(db, modelo, cadastro_id)
+        comprovante_atual_id = comprovantes.id_vigente(comprovante)
         if comprovante_atual_id != dados.comprovante_conferido_id:
             raise HTTPException(409, "Atualize o cadastro e confirme a conferência do comprovante atual.")
         if comprovante:

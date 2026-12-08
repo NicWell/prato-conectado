@@ -15,21 +15,23 @@ from app.api.voluntarios import router as voluntarios_router
 from app.core.config import settings
 from app.criar_admin import provisionar_administrador
 from app.db.session import SessionLocal, engine
+from app.services.comprovantes import descartar_vencidos
 from app.services.doacoes import encerrar_vencidas
 from app.seed import seed_demo_accounts
 
 
-def processar_expiracoes():
+def processar_expiracoes(funcao):
     with SessionLocal() as db:
-        encerrar_vencidas(db)
+        funcao(db)
 
 
 async def rotina_expiracao(parar):
     while not parar.is_set():
-        try:
-            await asyncio.to_thread(processar_expiracoes)
-        except Exception:
-            logging.getLogger(__name__).exception("Falha ao encerrar doa??es vencidas.")
+        for funcao in (encerrar_vencidas, descartar_vencidos):
+            try:
+                await asyncio.to_thread(processar_expiracoes, funcao)
+            except Exception:
+                logging.getLogger(__name__).exception("Falha na rotina de expiração: %s", funcao.__name__)
         try:
             await asyncio.wait_for(parar.wait(), timeout=60)
         except TimeoutError:

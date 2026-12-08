@@ -2,9 +2,10 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 from fastapi import HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import undefer
 
+from app.core.prazo_comprovante import limite_envio
 from app.models.entities import ComprovanteCadastro, DoadorPessoaFisica
 
 LIMITE_BYTES = 5 * 1024 * 1024
@@ -41,10 +42,29 @@ def chave_perfil(modelo):
 
 def consultar(db, modelo, cadastro_id, *, incluir_conteudo=False):
     campo = getattr(ComprovanteCadastro, chave_perfil(modelo))
-    consulta = select(ComprovanteCadastro).where(campo == cadastro_id)
+    consulta = select(ComprovanteCadastro).where(campo == cadastro_id, ComprovanteCadastro.enviado_em >= limite_envio())
     if incluir_conteudo:
         consulta = consulta.options(undefer(ComprovanteCadastro.conteudo))
     return db.scalar(consulta)
+
+
+def bloquear_atual(db, modelo, cadastro_id):
+    campo = getattr(ComprovanteCadastro, chave_perfil(modelo))
+    return db.scalar(select(ComprovanteCadastro).where(campo == cadastro_id).with_for_update())
+
+
+def id_vigente(comprovante):
+    if comprovante is None:
+        return None
+    enviado_em = comprovante.enviado_em
+    if enviado_em.tzinfo is None:
+        enviado_em = enviado_em.replace(tzinfo=timezone.utc)
+    return comprovante.id if enviado_em >= limite_envio() else None
+
+
+def descartar_vencidos(db):
+    db.execute(delete(ComprovanteCadastro).where(ComprovanteCadastro.enviado_em < limite_envio()))
+    db.commit()
 
 
 def enviar(db, modelo, cadastro_id, usuario, arquivo):
@@ -55,7 +75,7 @@ def enviar(db, modelo, cadastro_id, usuario, arquivo):
         raise HTTPException(409, "O envio exige um cadastro pendente ou reprovado.")
 
     tipo, conteudo = arquivo
-    comprovante = consultar(db, modelo, cadastro.id)
+    comprovante = bloquear_atual(db, modelo, cadastro.id)
     if comprovante is None:
         comprovante = ComprovanteCadastro(**{chave_perfil(modelo): cadastro.id})
         db.add(comprovante)

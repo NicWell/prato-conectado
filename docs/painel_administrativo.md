@@ -123,17 +123,20 @@ Ao aprovar ou reprovar, a API remove o arquivo do banco ativo na mesma transaç�
 a decisão, o histórico e a notificação. O CPF ou CNPJ informado permanece no cadastro.
 A decisão sobre cadastros sem anexo segue o fluxo de análise cadastral existente.
 
-O prazo máximo definido para um comprovante cujo cadastro continua pendente de aprovação
-é de três dias úteis. O descarte por prazo ainda precisa ser implementado. A proposta é
-contar a partir do envio do arquivo atual, manter o cadastro pendente após o descarte e
-permitir novo envio. A contagem exclui sábados, domingos e feriados nacionais brasileiros.
+O comprovante vence ao fim do terceiro dia útil após a data do envio, no horário de Brasília.
+A contagem começa no dia seguinte ao envio e exclui sábados, domingos e feriados do
+[calendário federal de feriados nacionais](https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025).
+Pontos facultativos e feriados estaduais e municipais contam como dias úteis se caírem em dias de semana.
+Assim que vence, o arquivo fica indisponível na API. A rotina do backend apaga os arquivos
+vencidos na inicialização e verifica novos vencimentos a cada minuto com o serviço em execução.
+O cadastro permanece pendente, e o responsável pode enviar outro comprovante. Cada novo envio
+inicia um prazo para o novo arquivo.
 
 A empresa que opera o Prato Conectado é a controladora dos dados pessoais. Para o piloto
 acadêmico, a razão social usada é **Prato Conectado Tecnologia Ltda. (fictícia)**. Antes de usar
 documentos reais, a empresa deve publicar sua identificação e o canal para pedidos dos
 titulares, confirmar a necessidade e a base legal da coleta, publicar o
-aviso de privacidade e definir prazos para comprovantes de pedidos abandonados e para
-backups. Uma cópia anterior pode permanecer em backup até a expiração definida pela
+aviso de privacidade e definir a retenção dos backups. Uma cópia anterior pode permanecer em backup até a expiração definida pela
 instituição. Arquivos baixados para conferência devem ser descartados pelo administrador
 após o uso. A instituição também deve estabelecer o procedimento de resposta a incidentes.
 Consulte a [LGPD](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm)
@@ -145,8 +148,8 @@ O responsável por uma ONG ou por um cadastro de doador pode reenviar o document
 
 A futura área **Meus dados** permitirá que ONGs e doadores consultem seus dados e editem
 os campos que a equipe definir como alteráveis. Ela também dará acesso ao aviso de
-privacidade e ao canal para exercer os direitos do titular. A tela de envio já informa
-a finalidade da coleta e atualmente descreve o descarte ao registrar a decisão.
+privacidade e ao canal para exercer os direitos do titular. A tela de envio informa
+a finalidade da coleta e as regras de descarte por decisão ou vencimento.
 
 Os testes em `backend/tests/test_admin.py` cobrem login, conta única, controle de acesso,
 os três perfis, decisões, justificativa, histórico/notificação, filtros, paginação,

@@ -45,7 +45,7 @@ export default function EnvioComprovante({ pessoaFisica, reprovado = false, atua
       <input type="file" name="comprovante" required accept={FORMATOS.join(',')} disabled={enviando} />
     </label>
     <p className="field-hint">PDF ou foto JPEG, PNG ou WebP de até 5 MB.</p>
-    <p className="field-hint">Envie apenas o comprovante solicitado. A administração usa o arquivo para conferir seu cadastro. O arquivo é removido do sistema ao registrar a decisão. O CPF ou o CNPJ informado permanece no cadastro.</p>
+    <p className="field-hint">O envio é opcional. A administração usa o arquivo para conferir seu cadastro. Ele é descartado ao registrar a decisão ou ao fim de três dias úteis se o cadastro continuar pendente. Após o prazo, você pode enviar outro comprovante.</p>
     {!pessoaFisica && <p><a href="https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/" target="_blank" rel="noreferrer">Emitir comprovante na Receita Federal</a></p>}
     {comprovante && <p role="status">Comprovante enviado em {new Date(comprovante.enviado_em).toLocaleString('pt-BR')}.</p>}
     {erro && <p className="alert alert--error" role="alert">{erro}</p>}

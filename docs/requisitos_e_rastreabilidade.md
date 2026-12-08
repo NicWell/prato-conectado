@@ -42,7 +42,7 @@ O envio de comprovante cadastral é opcional e serve exclusivamente para verific
 
 Após reprovação, o responsável pode reenviar o comprovante pelo aplicativo. O reenvio válido recoloca o cadastro em `PENDENTE` para nova análise e preserva o histórico das decisões. A consulta e a edição parcial de dados cadastrais ficam para uma evolução futura.
 
-Comprovantes de cadastros que continuarem pendentes devem ser descartados em até três dias úteis, excluindo sábados, domingos e feriados nacionais brasileiros. O descarte por prazo e o aviso de privacidade na futura tela **Meus dados** aguardam implementação.
+Comprovantes de cadastros pendentes ficam indisponíveis ao fim do terceiro dia útil após o envio, no horário de Brasília. A rotina de expiração do backend remove os arquivos vencidos. A contagem exclui sábados, domingos e feriados nacionais brasileiros. O aviso de privacidade completo fica para a futura tela **Meus dados**.
 
 `comprovantes_cadastro` guarda o arquivo privado da organização ou do doador pessoa física. `analises_cadastro` registra a decisão, o administrador e o motivo obrigatório de reprovação. `notificacoes` guarda avisos internos. A API atualiza a situação, o histórico e a notificação na mesma transação em que remove o comprovante conferido.
 
@@ -73,7 +73,7 @@ Na revisão de 08/12/2026 da `main` em `cdd18dc`, passaram 111 testes de backend
 | HU01 | Vinculação Google e primeiro acesso com conclusão do perfil até o estado pendente. | Tratamento de erros no navegador. |
 | HU02 e HU04 | Cadastro de doadores e ONGs. | Homologar o aceite cadastral e o envio opcional de comprovante. |
 | HU03 | Cadastro de voluntários e recebimento com e sem vínculo. | Registro do aceite. |
-| HU05 | Aprovação e reprovação de ONGs e doadores no painel. | Homologar envio opcional, reenvio, download privado, conferência e descarte após decisão. Implementar o descarte por prazo. |
+| HU05 | Aprovação e reprovação de ONGs e doadores no painel. | Homologar envio opcional, reenvio, download privado, conferência e descarte após decisão ou vencimento. |
 | HU06 | Publicação de doações. | Confirmar se uma oferta precisa aceitar mais de um item. |
 | HU07 | Recebimento com checklist. | Homologar o aceite único por versão no cadastro de doador e ONG. Revisar a minuta e definir como registrar uma triagem inapta. |
 | HU08 | Cadastro de necessidades. | Edição, desativação e filtros têm evidência anterior a esta rodada. |

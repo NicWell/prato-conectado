@@ -16,13 +16,12 @@ Consulte os contratos de [cadastro](cadastro_real.md), [login](integracao_login.
 
 A revisão da `main` em `cdd18dc` confirmou 111 testes de backend em PostgreSQL isolado e 26 testes de frontend, além de lint e build. A validação no navegador da versão `cd5b084` está registrada na [matriz de rastreabilidade](requisitos_e_rastreabilidade.md#acompanhamento-do-aceite).
 
-Na branch `feat/hu05-revisao-documental`, o cadastro ganhou envio opcional de comprovantes, conferência administrativa com descarte após a decisão e aceite eletrônico do termo em PDF, uma vez por versão e com texto adequado a doadores e ONGs. Passaram 114 testes de backend em PostgreSQL isolado com as migrations até 009 e 27 testes de frontend, além de lint e build. Os dois PDFs foram inspecionados visualmente.
+Na branch `feat/hu05-revisao-documental`, o cadastro ganhou envio opcional de comprovantes, conferência administrativa com descarte após decisão ou vencimento e aceite eletrônico do termo em PDF, uma vez por versão e com texto adequado a doadores e ONGs. Passaram 121 testes de backend em PostgreSQL isolado com as migrations até 009 e 27 testes de frontend, além de lint e build. Os dois PDFs foram inspecionados visualmente.
 
 ## Próximas entregas
 
-1. Homologar no navegador o aceite cadastral da HU07 e o envio opcional, reenvio, download privado, conferência e descarte da HU05.
-2. Implementar o descarte por prazo de até três dias úteis para comprovantes de cadastros pendentes, considerando apenas feriados nacionais brasileiros além dos fins de semana.
-3. Registrar o aceite formal na planilha do projeto. Validar juridicamente a minuta antes do uso real e publicar o aviso de privacidade na futura tela **Meus dados**.
+1. Homologar no navegador o aceite cadastral da HU07 e o envio opcional, reenvio, download privado, conferência e descarte após decisão ou vencimento da HU05.
+2. Registrar o aceite formal na planilha do projeto. Validar juridicamente a minuta antes do uso real e publicar o aviso de privacidade na futura tela **Meus dados**.
 
 A recuperação de senha pela API segue pendente.
 

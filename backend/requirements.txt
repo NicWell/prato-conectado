@@ -7,3 +7,4 @@ argon2-cffi>=23.1,<26.0
 pydantic[email]>=2.0,<3.0
 google-auth[requests]>=2.38,<3.0
 reportlab>=4,<5
+tzdata>=2025.2
