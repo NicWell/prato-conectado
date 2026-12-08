@@ -10,7 +10,11 @@ Consulte os contratos de [cadastro](cadastro_real.md), [login](integracao_login.
 - A HU08 está implementada e publicada na branch `feat/hu08-necessidades-ong` e foi integrada à `main` pelo PR #15 (`d6b971e`). ONGs aprovadas cadastram, editam e desativam suas próprias necessidades. Os registros inativos continuam visíveis para a ONG responsável. A busca combina categoria, quantidade mínima na mesma unidade e validade mínima inclusiva. As necessidades usam a tabela existente e os filtros são aplicados no React sobre ofertas retornadas pela API.
 - A HU08 passou em 110 testes de backend com PostgreSQL isolado e 24 testes de frontend, além de lint e build. O Docker local foi reconstruído, as rotas da HU08 estavam disponíveis e o usuário confirmou que o teste manual funcionou. A entrega reaproveita as migrations até 006. O aceite acadêmico formal deve ser registrado pela equipe.
 
-- Na branch `feat/hu03-cadastro-voluntarios`, a ONG pode cadastrar e listar voluntários e escolher um deles ao confirmar o recebimento de uma coleta. O vínculo opcional fica na reserva via migration 007. O backend tem 111 testes aprovados com PostgreSQL isolado e o frontend, 24.
+- A HU03 entrou na `main` pelo PR #16 (`cdd18dc`). A ONG pode cadastrar e listar voluntários e escolher um deles ao confirmar o recebimento de uma coleta. O vínculo opcional fica na reserva via migration 007.
+
+## Acompanhamento do aceite — 08/12/2026
+
+A revisão da `main` em `cdd18dc` confirmou 111 testes de backend em PostgreSQL isolado e 26 testes de frontend, além de lint e build. Os cenários para a próxima homologação no navegador e o estado do aceite formal estão na [matriz de rastreabilidade](requisitos_e_rastreabilidade.md#acompanhamento-do-aceite).
 
 ## Próximas entregas
 

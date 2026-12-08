@@ -56,6 +56,21 @@ O termo tem versão e conteúdo. `aceites_termo` prova quem aceitou, quando e em
 
 `doacoes.inicio_retirada` e `fim_retirada` determinam o agendamento. Transição automática para `ENCERRADA` demanda uma tarefa periódica no backend. `historico_doacao` registra o fato e horário. `TIMESTAMPTZ` evita ambiguidade no armazenamento temporal.
 
-## Registros de aceitação já existentes no backlog
+## Acompanhamento do aceite
 
-A planilha marca **todos os itens como ainda não aceitos** (`Aceito? = NÃO`). HU02 está marcada como **Fazendo** e as demais como **A fazer**. Esta documentação **não altera** o status ou aceite de nenhuma história.
+O registro histórico da planilha indica `Aceito? = NÃO` para todas as histórias, com HU02 em **Fazendo** e as demais em **A fazer**. O aceite formal da implementação atual aguarda registro da equipe.
+
+Na revisão de 08/12/2026 da `main` em `cdd18dc`, passaram 111 testes de backend em PostgreSQL isolado, com migrations até 007, e 26 testes de frontend. Lint e build do frontend também passaram. O fluxo de doações do PR #14 e a HU08 já tiveram validação manual registrada em versões anteriores. A homologação no navegador da versão revisada segue pendente.
+
+| HU | Verificação para homologação |
+|---|---|
+| HU01 | Entrar com uma conta Google real em origem autorizada e verificar o primeiro acesso, o retorno e o tratamento de erros. |
+| HU02 e HU04 | Cadastrar doador e ONG, conferir o estado pendente e verificar a liberação após aprovação. A etapa documental depende da HU05. |
+| HU03 | Cadastrar voluntário na ONG e confirmar retiradas com e sem vínculo no recebimento. |
+| HU05 | Exercitar aprovação, reprovação justificada e consulta da situação. O envio privado e a revisão de documentos estão pendentes de implementação. |
+| HU06 | Publicar em três etapas e conferir quantidade, validade e janela. Confirmar se uma oferta precisa aceitar mais de um item. |
+| HU07 | Conferir o aceite do termo e os dois checklists. Validar o termo provisório e definir como registrar uma triagem inapta. |
+| HU08 | Conferir cadastro, edição, desativação e filtros combinados por categoria, quantidade na mesma unidade e validade. |
+| HU09 | Conferir reserva, confirmação dentro da janela e encerramento automático. Confirmar a regra de exibição e reserva antecipadas. |
+
+Ao homologar, registrar a HU, a data, o commit, o cenário executado, o resultado e eventuais pendências. A equipe registra a decisão de aceite na planilha do projeto.
