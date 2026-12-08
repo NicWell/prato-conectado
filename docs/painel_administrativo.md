@@ -87,10 +87,10 @@ de notificações nesta entrega; o resultado é comunicado pela consulta de situ
 
 ## Escopo e validação
 
-A análise é dos dados cadastrais. Upload/revisão documental ainda não foi implementado;
-esta entrega não encerra integralmente o aceite documental da HU05. Doações e reservas
-continuam demonstrativas. O novo painel usa os dados reais da API, sem contas ou
-cadastros fictícios administrativos automáticos.
+A análise atual cobre os dados cadastrais. Na `main` em `cd5b084`, o usuário confirmou
+no navegador a aprovação e a reprovação de ONGs e doadores. O envio privado e a revisão
+de documentos seguem pendentes na HU05. O painel, as doações e as reservas usam a API
+e o PostgreSQL.
 
 Os testes em `backend/tests/test_admin.py` cobrem login, conta única, controle de acesso,
 os três perfis, decisões, justificativa, histórico/notificação, filtros, paginação,
