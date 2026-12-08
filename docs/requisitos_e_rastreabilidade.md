@@ -4,7 +4,7 @@
 
 ## Estado técnico atual (sem alterar aceite acadêmico)
 
-Login por e-mail/senha, cadastro, conclusão de perfil e Google estão implementados no backend e integrados ao React. HU01 depende de configuração Client ID, validação real e aceite; consulte [contrato Google](integracao_google.md). HU02/HU04 têm cadastro backend e React, incluindo doador PF como extensão confirmada, mas dependem do fluxo documental e aceite. HU05 possui [painel e endpoints administrativos](painel_administrativo.md) para análise de dados, aprovação/reprovação justificada e comunicação interna; envio/revisão de documentos ainda pendente. A publicação e a reserva já usam a API e o PostgreSQL, com aceite do termo e triagem do doador. Cancelamento, retirada, recebimento com triagem da ONG e expiração automática estão integrados ao PostgreSQL. HU08 já permite que ONGs aprovadas cadastrem, editem e desativem suas necessidades, e que filtrem ofertas por categoria, quantidade mínima na mesma unidade e data mínima de validade. HU03 permite que ONGs aprovadas cadastrem e listem voluntários; no recebimento de uma retirada, podem vincular opcionalmente um voluntário ativo à reserva. Consulte [cadastro](cadastro_real.md).
+Login por e-mail/senha, cadastro, conclusão de perfil e Google estão implementados no backend e integrados ao React. A HU01 foi testada com conta Google real e aguarda registro do aceite formal; consulte [contrato Google](integracao_google.md). HU02/HU04 têm cadastro backend e React, incluindo doador PF como extensão confirmada, mas dependem do fluxo documental e aceite. HU05 possui [painel e endpoints administrativos](painel_administrativo.md) para análise de dados, aprovação/reprovação justificada e comunicação interna; envio/revisão de documentos ainda pendente. A publicação e a reserva já usam a API e o PostgreSQL, com aceite do termo e triagem do doador. Cancelamento, retirada, recebimento com triagem da ONG e expiração automática estão integrados ao PostgreSQL. HU08 já permite que ONGs aprovadas cadastrem, editem e desativem suas necessidades, e que filtrem ofertas por categoria, quantidade mínima na mesma unidade e data mínima de validade. HU03 permite que ONGs aprovadas cadastrem e listem voluntários; no recebimento de uma retirada, podem vincular opcionalmente um voluntário ativo à reserva. Consulte [cadastro](cadastro_real.md).
 
 O PR #14 foi validado pelo usuário após o merge. O teste manual da HU08 também foi confirmado na branch `feat/hu08-necessidades-ong`, antes do merge na `main`. Veja o [ponto de retomada](README.md).
 
@@ -60,17 +60,17 @@ O termo tem versão e conteúdo. `aceites_termo` prova quem aceitou, quando e em
 
 O registro histórico da planilha indica `Aceito? = NÃO` para todas as histórias, com HU02 em **Fazendo** e as demais em **A fazer**. O aceite formal da implementação atual aguarda registro da equipe.
 
-Na revisão de 08/12/2026 da `main` em `cdd18dc`, passaram 111 testes de backend em PostgreSQL isolado, com migrations até 007, e 26 testes de frontend. Lint e build do frontend também passaram. O fluxo de doações do PR #14 e a HU08 já tiveram validação manual registrada em versões anteriores. A homologação no navegador da versão revisada segue pendente.
+Na revisão de 08/12/2026 da `main` em `cdd18dc`, passaram 111 testes de backend em PostgreSQL isolado, com migrations até 007, e 26 testes de frontend. Lint e build do frontend também passaram. O fluxo de doações do PR #14 e a HU08 já tiveram validação manual registrada em versões anteriores. Na `main` em `cd5b084`, o usuário confirmou no navegador a vinculação Google e o primeiro acesso com conclusão do perfil até o estado pendente, os cadastros de doadores, ONGs, voluntários e necessidades, a aprovação e a reprovação de ONGs e doadores, a publicação, a reserva e a retirada de doações, o recebimento com checklist com e sem voluntário e o encerramento automático por expiração.
 
-| HU | Verificação para homologação |
-|---|---|
-| HU01 | Entrar com uma conta Google real em origem autorizada e verificar o primeiro acesso, o retorno e o tratamento de erros. |
-| HU02 e HU04 | Cadastrar doador e ONG, conferir o estado pendente e verificar a liberação após aprovação. A etapa documental depende da HU05. |
-| HU03 | Cadastrar voluntário na ONG e confirmar retiradas com e sem vínculo no recebimento. |
-| HU05 | Exercitar aprovação, reprovação justificada e consulta da situação. O envio privado e a revisão de documentos estão pendentes de implementação. |
-| HU06 | Publicar em três etapas e conferir quantidade, validade e janela. Confirmar se uma oferta precisa aceitar mais de um item. |
-| HU07 | Conferir o aceite do termo e os dois checklists. Validar o termo provisório e definir como registrar uma triagem inapta. |
-| HU08 | Conferir cadastro, edição, desativação e filtros combinados por categoria, quantidade na mesma unidade e validade. |
-| HU09 | Conferir reserva, confirmação dentro da janela e encerramento automático. Confirmar a regra de exibição e reserva antecipadas. |
+| HU | Evidência manual em `cd5b084` | Pendência ou ponto a confirmar |
+|---|---|---|
+| HU01 | Vinculação Google e primeiro acesso com conclusão do perfil até o estado pendente. | Tratamento de erros no navegador. |
+| HU02 e HU04 | Cadastro de doadores e ONGs. | Etapa documental da HU05. |
+| HU03 | Cadastro de voluntários e recebimento com e sem vínculo. | Registro do aceite. |
+| HU05 | Aprovação e reprovação de ONGs e doadores no painel. | Implementar envio privado e revisão de documentos. Confirmar a exibição do resultado e da justificativa ao responsável. |
+| HU06 | Publicação de doações. | Confirmar se uma oferta precisa aceitar mais de um item. |
+| HU07 | Recebimento com checklist. | Validar o termo provisório e definir como registrar uma triagem inapta. |
+| HU08 | Cadastro de necessidades. | Edição, desativação e filtros têm evidência anterior a esta rodada. |
+| HU09 | Reserva, retirada e encerramento automático por expiração. | Confirmar a regra de exibição e reserva antecipadas. |
 
 Ao homologar, registrar a HU, a data, o commit, o cenário executado, o resultado e eventuais pendências. A equipe registra a decisão de aceite na planilha do projeto.

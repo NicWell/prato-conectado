@@ -14,14 +14,14 @@ Consulte os contratos de [cadastro](cadastro_real.md), [login](integracao_login.
 
 ## Acompanhamento do aceite — 08/12/2026
 
-A revisão da `main` em `cdd18dc` confirmou 111 testes de backend em PostgreSQL isolado e 26 testes de frontend, além de lint e build. Os cenários para a próxima homologação no navegador e o estado do aceite formal estão na [matriz de rastreabilidade](requisitos_e_rastreabilidade.md#acompanhamento-do-aceite).
+A revisão da `main` em `cdd18dc` confirmou 111 testes de backend em PostgreSQL isolado e 26 testes de frontend, além de lint e build. A validação no navegador da versão `cd5b084` está registrada na [matriz de rastreabilidade](requisitos_e_rastreabilidade.md#acompanhamento-do-aceite).
 
 ## Próximas entregas
 
-1. Validar a HU03 no navegador, incluindo recebimento com e sem voluntário.
-2. Retomar a HU05 quando a equipe voltar ao envio e à revisão privada de documentos.
+1. Implementar envio privado e revisão de documentos na HU05.
+2. Registrar o aceite formal na planilha do projeto.
 
-A validação com uma conta Google real depende de Client ID e origem autorizada (HU01). A recuperação de senha pela API segue pendente.
+A recuperação de senha pela API segue pendente.
 
 ## Acesso rápido
 
