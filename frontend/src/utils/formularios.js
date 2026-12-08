@@ -59,7 +59,7 @@ export const validarDoacao = (v, passo) => {
       e.retiradaInicio = 'Para hoje, escolha um horário futuro.';
     }
   }
-  if (passo === 3 && !Object.values(v.checklist || {}).every(Boolean)) e.checklist = 'Marque todos os itens, inclusive o aceite do termo.';
+  if (passo === 3 && !Object.values(v.checklist || {}).every(Boolean)) e.checklist = 'Marque todos os itens da triagem.';
   return e;
 };
 

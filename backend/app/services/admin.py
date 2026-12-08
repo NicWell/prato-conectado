@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models import AnaliseCadastro, DoadorPessoaFisica, Notificacao, Organizacao, Usuario
 from app.schemas.admin import CadastroDetalhe
+from app.services import comprovantes
 
 
 def modelo_perfil(perfil):
@@ -58,13 +59,13 @@ def detalhar_cadastro(db, perfil, cadastro_id):
     return CadastroDetalhe(**campos, perfil=perfil, responsavel=usuario.nome, email=usuario.email,
                            usuario_id=usuario.id, documento=getattr(cadastro, "cpf" if modelo is DoadorPessoaFisica else "cnpj"),
                            status=cadastro.status_verificacao, capacidade_atendimento=getattr(cadastro, "capacidade_atendimento", None),
-                           historico=historico)
+                           historico=historico, comprovante=comprovantes.consultar(db, modelo, cadastro.id))
 
 
 def decidir_cadastro(db: Session, administrador, perfil, cadastro_id, dados):
     modelo = modelo_perfil(perfil)
     try:
-        cadastro = db.scalar(consulta_perfil(modelo, (perfil, cadastro_id)))
+        cadastro = db.scalar(consulta_perfil(modelo, (perfil, cadastro_id)).with_for_update())
         if cadastro is None:
             raise HTTPException(404, "Cadastro não encontrado.")
         if cadastro.usuario_responsavel_id == administrador.id:
@@ -74,6 +75,12 @@ def decidir_cadastro(db: Session, administrador, perfil, cadastro_id, dados):
                                .values(status_verificacao=dados.decisao).execution_options(synchronize_session=False))
         if resultado.rowcount != 1:
             raise HTTPException(409, "Este cadastro já foi analisado. Atualize a consulta.")
+        comprovante = comprovantes.consultar(db, modelo, cadastro_id)
+        comprovante_atual_id = comprovante.id if comprovante else None
+        if comprovante_atual_id != dados.comprovante_conferido_id:
+            raise HTTPException(409, "Atualize o cadastro e confirme a conferência do comprovante atual.")
+        if comprovante:
+            db.delete(comprovante)
         db.add(AnaliseCadastro(
             organizacao_id=cadastro_id if modelo is Organizacao else None,
             doador_pf_id=cadastro_id if modelo is DoadorPessoaFisica else None,

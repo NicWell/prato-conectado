@@ -4,7 +4,7 @@
 
 ## Estado técnico atual (sem alterar aceite acadêmico)
 
-Login por e-mail/senha, cadastro, conclusão de perfil e Google estão implementados no backend e integrados ao React. A HU01 foi testada com conta Google real e aguarda registro do aceite formal; consulte [contrato Google](integracao_google.md). HU02/HU04 têm cadastro backend e React, incluindo doador PF como extensão confirmada, mas dependem do fluxo documental e aceite. HU05 possui [painel e endpoints administrativos](painel_administrativo.md) para análise de dados, aprovação/reprovação justificada e comunicação interna; envio/revisão de documentos ainda pendente. A publicação e a reserva já usam a API e o PostgreSQL, com aceite do termo e triagem do doador. Cancelamento, retirada, recebimento com triagem da ONG e expiração automática estão integrados ao PostgreSQL. HU08 já permite que ONGs aprovadas cadastrem, editem e desativem suas necessidades, e que filtrem ofertas por categoria, quantidade mínima na mesma unidade e data mínima de validade. HU03 permite que ONGs aprovadas cadastrem e listem voluntários; no recebimento de uma retirada, podem vincular opcionalmente um voluntário ativo à reserva. Consulte [cadastro](cadastro_real.md).
+Login por e-mail/senha, cadastro, conclusão de perfil e Google estão implementados no backend e integrados ao React. A HU01 foi testada com conta Google real e aguarda registro do aceite formal; consulte [contrato Google](integracao_google.md). HU02/HU04 têm cadastro backend e React, incluindo doador PF como extensão confirmada, mas dependem do fluxo documental e aceite. HU05 possui [painel e endpoints administrativos](painel_administrativo.md) para análise de dados, aprovação/reprovação justificada e comunicação interna; a branch da HU05 também implementa envio, reenvio, download privado, confirmação da conferência quando há anexo e descarte do arquivo ao registrar a decisão. A publicação e a reserva já usam a API e o PostgreSQL, com aceite do termo e triagem do doador. Cancelamento, retirada, recebimento com triagem da ONG e expiração automática estão integrados ao PostgreSQL. HU08 já permite que ONGs aprovadas cadastrem, editem e desativem suas necessidades, e que filtrem ofertas por categoria, quantidade mínima na mesma unidade e data mínima de validade. HU03 permite que ONGs aprovadas cadastrem e listem voluntários; no recebimento de uma retirada, podem vincular opcionalmente um voluntário ativo à reserva. Consulte [cadastro](cadastro_real.md).
 
 O PR #14 foi validado pelo usuário após o merge. O teste manual da HU08 também foi confirmado na branch `feat/hu08-necessidades-ong`, antes do merge na `main`. Veja o [ponto de retomada](README.md).
 
@@ -38,7 +38,13 @@ Login deve usar conta Google e validar `sub` (identificador da conta) e e-mail. 
 
 ### HU05 — Aprovação e comunicação
 
-`documentos_organizacao` referencia arquivos privados; `analises_cadastro` registra decisão, administrador e motivo obrigatório de rejeição. `notificacoes` armazena avisos **internos** à plataforma, sem pressupor push externo. O backend deve exigir administrador e sincronizar decisão/status/notificação em transação.
+O envio de comprovante cadastral é opcional e serve exclusivamente para verificar as informações declaradas. O doador pessoa física pode enviar o comprovante do próprio CPF. A pessoa jurídica pode enviar o comprovante de situação cadastral do CNPJ. Os dois perfis podem enviar em PDF ou foto. A empresa operadora da plataforma é a controladora dos dados pessoais. Consulte os [requisitos documentais por perfil](painel_administrativo.md#documentos-da-hu05).
+
+Após reprovação, o responsável pode reenviar o comprovante pelo aplicativo. O reenvio válido recoloca o cadastro em `PENDENTE` para nova análise e preserva o histórico das decisões. A consulta e a edição parcial de dados cadastrais ficam para uma evolução futura.
+
+Comprovantes de cadastros que continuarem pendentes devem ser descartados em até três dias úteis, excluindo sábados, domingos e feriados nacionais brasileiros. O descarte por prazo e o aviso de privacidade na futura tela **Meus dados** aguardam implementação.
+
+`comprovantes_cadastro` guarda o arquivo privado da organização ou do doador pessoa física. `analises_cadastro` registra a decisão, o administrador e o motivo obrigatório de reprovação. `notificacoes` guarda avisos internos. A API atualiza a situação, o histórico e a notificação na mesma transação em que remove o comprovante conferido.
 
 ### HU06 — Ofertas de alimentos
 
@@ -46,7 +52,7 @@ Login deve usar conta Google e validar `sub` (identificador da conta) e e-mail. 
 
 ### HU07 — Termo e triagens
 
-O termo tem versão e conteúdo. `aceites_termo` prova quem aceitou, quando e em nome de qual organização. `doacoes.aceite_termo_id` vincula o aceite à oferta. `triagens_doacao` guarda duas etapas (`DOADOR_CADASTRO`, `ONG_RECEBIMENTO`) com checklist em JSONB validado pela API.
+O termo em PDF tem versão e conteúdo adequado ao perfil de doador ou ONG. `aceites_termo` registra quem aceitou no cadastro, quando e o perfil representado. `doacoes.aceite_termo_id` vincula o aceite já registrado do doador à oferta e `solicitacoes_doacao.aceite_termo_id` vincula o aceite já registrado da ONG à nova reserva. `triagens_doacao` guarda duas etapas (`DOADOR_CADASTRO`, `ONG_RECEBIMENTO`) com checklist em JSONB validado pela API.
 
 ### HU08 — Necessidades e pesquisa
 
@@ -65,11 +71,11 @@ Na revisão de 08/12/2026 da `main` em `cdd18dc`, passaram 111 testes de backend
 | HU | Evidência manual em `cd5b084` | Pendência ou ponto a confirmar |
 |---|---|---|
 | HU01 | Vinculação Google e primeiro acesso com conclusão do perfil até o estado pendente. | Tratamento de erros no navegador. |
-| HU02 e HU04 | Cadastro de doadores e ONGs. | Etapa documental da HU05. |
+| HU02 e HU04 | Cadastro de doadores e ONGs. | Homologar o aceite cadastral e o envio opcional de comprovante. |
 | HU03 | Cadastro de voluntários e recebimento com e sem vínculo. | Registro do aceite. |
-| HU05 | Aprovação e reprovação de ONGs e doadores no painel. | Implementar envio privado e revisão de documentos. Confirmar a exibição do resultado e da justificativa ao responsável. |
+| HU05 | Aprovação e reprovação de ONGs e doadores no painel. | Homologar envio opcional, reenvio, download privado, conferência e descarte após decisão. Implementar o descarte por prazo. |
 | HU06 | Publicação de doações. | Confirmar se uma oferta precisa aceitar mais de um item. |
-| HU07 | Recebimento com checklist. | Validar o termo provisório e definir como registrar uma triagem inapta. |
+| HU07 | Recebimento com checklist. | Homologar o aceite único por versão no cadastro de doador e ONG. Revisar a minuta e definir como registrar uma triagem inapta. |
 | HU08 | Cadastro de necessidades. | Edição, desativação e filtros têm evidência anterior a esta rodada. |
 | HU09 | Reserva, retirada e encerramento automático por expiração. | Confirmar a regra de exibição e reserva antecipadas. |
 

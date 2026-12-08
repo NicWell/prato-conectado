@@ -47,9 +47,15 @@ def publicacao(client, auth):
         "inicio_retirada": (agora + timedelta(days=1)).isoformat(),
         "fim_retirada": (agora + timedelta(days=1, hours=2)).isoformat(),
         "validade_em": (agora + timedelta(days=2)).isoformat(),
-        "termo_id": catalogo["termo"]["id"],
-        "checklist": dict.fromkeys(("temperatura", "embalagem", "validade", "conservacao", "termo"), True),
+        "checklist": dict.fromkeys(("temperatura", "embalagem", "validade", "conservacao"), True),
     }
+
+
+def assinar_termo(client, auth):
+    termo = client.get(f"{ROTA}/termo", headers=auth).json()
+    resposta = client.post(f"{ROTA}/termo/aceite", headers=auth,
+                           json={"termo_id": termo["id"], "aceita_termo": True})
+    assert resposta.status_code == 204, resposta.text
 
 
 @pytest.mark.parametrize("tipo", ["DOADOR", "PESSOA_FISICA"])
@@ -69,13 +75,35 @@ def test_publicacao_e_reserva_em_sessoes_independentes(db, tipo):
         with TestClient(app, headers=doador) as navegador_doador, TestClient(app, headers=ong) as navegador_ong:
             dados = publicacao(navegador_doador, doador)
             assert navegador_ong.post(ROTA, json=dados).status_code == 403
-            incompleto = {**dados, "checklist": {**dados["checklist"], "termo": False}}
+            assert navegador_doador.post(ROTA, json=dados).status_code == 403
+            assinar_termo(navegador_doador, doador)
+            incompleto = {**dados, "checklist": {**dados["checklist"], "temperatura": False}}
             assert navegador_doador.post(ROTA, json=incompleto).status_code == 422
             resposta = navegador_doador.post(ROTA, json=dados)
             assert resposta.status_code == 201, resposta.text
             id_oferta = resposta.json()["id"]
             assert navegador_ong.get(ROTA).json()[0]["doadorId"] == doador_id
             reserva = f"{ROTA}/{id_oferta}/reserva"
+            assert navegador_ong.post(reserva, headers=pendente).status_code == 403
+            assert navegador_ong.post(reserva).status_code == 403
+            termo = navegador_ong.get(f"{ROTA}/termo").json()
+            assert termo["aceito"] is False
+            termo_doador = navegador_doador.get(f"{ROTA}/termo").json()
+            assert termo_doador["aceito"] is True
+            assert termo_doador["id"] == termo["id"]
+            assert "A ONG receptora" in termo["conteudo"]
+            assert "O doador declara" in termo_doador["conteudo"]
+            assert "O doador declara" not in termo["conteudo"]
+            pdf = navegador_ong.get(f"{ROTA}/termo/{termo['id']}/pdf")
+            assert pdf.headers["content-type"] == "application/pdf"
+            assert pdf.content.startswith(b"%PDF-")
+            assert navegador_ong.post(f"{ROTA}/termo/aceite",
+                                      json={"termo_id": termo["id"], "aceita_termo": False}).status_code == 422
+            assinar_termo(navegador_ong, ong)
+            assinar_termo(navegador_ong, ong)
+            assinar_termo(navegador_ong, concorrente)
+            assinar_termo(navegador_ong, pendente)
+            assert navegador_ong.get(f"{ROTA}/termo", headers=pendente).json()["aceito"] is True
             assert navegador_ong.post(reserva, headers=pendente).status_code == 403
 
             barreira = Barrier(2)
@@ -103,6 +131,12 @@ def test_publicacao_e_reserva_em_sessoes_independentes(db, tipo):
 
         argumentos = {"id": UUID(id_oferta)}
         assert db.scalar(text("SELECT count(*) FROM solicitacoes_doacao WHERE doacao_id = :id"), argumentos) == 1
+        assert db.scalar(text("""
+            SELECT count(*) FROM solicitacoes_doacao s
+            JOIN aceites_termo a ON a.id = s.aceite_termo_id
+                AND a.organizacao_id = s.ong_id AND a.usuario_id = s.solicitado_por_id
+            WHERE s.doacao_id = :id
+        """), argumentos) == 1
         assert db.scalar(text("SELECT count(*) FROM triagens_doacao WHERE doacao_id = :id"), argumentos) == 1
         assert db.scalar(text("SELECT count(*) FROM historico_doacao WHERE doacao_id = :id"), argumentos) == 2
     finally:
@@ -113,6 +147,8 @@ def test_recebimento_registra_checklist_e_status(client, db, modalidade):
     doador, _ = conta(db, "doador", "DOADOR")
     ong, _ = conta(db, "ong", "ONG")
     outra, _ = conta(db, "outra", "ONG")
+    assinar_termo(client, doador)
+    assinar_termo(client, ong)
     dados = {**publicacao(client, doador), "modalidade": modalidade}
     publicada = client.post(ROTA, headers=doador, json=dados)
     assert publicada.status_code == 201, publicada.text
@@ -152,6 +188,8 @@ def test_cancelamento_e_expiracao_preservam_historico(client, db):
     doador, _ = conta(db, "doador", "PESSOA_FISICA")
     outro, _ = conta(db, "outro", "DOADOR")
     ong, _ = conta(db, "ong", "ONG")
+    assinar_termo(client, doador)
+    assinar_termo(client, ong)
     dados = publicacao(client, doador)
     ids = [UUID(client.post(ROTA, headers=doador, json=dados).json()["id"]) for _ in range(3)]
     cancelar = f"{ROTA}/{ids[0]}/cancelamento"
@@ -231,7 +269,10 @@ def test_voluntario_da_coleta_fica_na_reserva_da_propria_ong(client, db):
     terceiro_id = client.post(voluntarios, headers=outra, json=dados).json()["id"]
     assert [v["id"] for v in client.get(voluntarios, headers=ong).json()] == [voluntario_id]
 
-    doacao = client.post(ROTA, headers=doador, json=publicacao(client, doador)).json()["id"]
+    assinar_termo(client, doador)
+    assinar_termo(client, ong)
+    oferta = publicacao(client, doador)
+    doacao = client.post(ROTA, headers=doador, json=oferta).json()["id"]
     base = f"{ROTA}/{doacao}"
     assert client.post(f"{base}/reserva", headers=ong).status_code == 200
     db.execute(text("UPDATE doacoes SET inicio_retirada = now() - interval '1 hour' WHERE id = :id"),

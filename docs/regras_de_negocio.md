@@ -23,7 +23,7 @@ O [contrato de cadastro](cadastro_real.md) prevalece sobre propostas históricas
 | RN04 | Antes de operar doações, a organização deve estar `APROVADA` | HU05 |
 | RN05 | Reprovação administrativa exige justificativa e comunicação ao responsável | HU05 |
 | RN06 | Alimento deve ter categoria, quantidade positiva, validade futura e janela de retirada válida | HU06 |
-| RN07 | Publicação da doação exige aceite do termo e checklist do doador | HU07 |
+| RN07 | Publicação e reserva exigem o aceite cadastral do termo vigente. Publicação também exige checklist do doador. | HU07 |
 | RN08 | Recebimento exige checklist de triagem preenchido pela ONG | HU07 |
 | RN09 | ONG pode registrar necessidades e filtrar ofertas por tipo, quantidade e validade | HU08 |
 | RN10 | Doação fora da janela válida deve deixar de estar disponível e expirar para `ENCERRADA` | HU09 |
@@ -32,7 +32,7 @@ O [contrato de cadastro](cadastro_real.md) prevalece sobre propostas históricas
 
 1. **Cadastro único de organização:** `organizacoes` distingue DOADOR e ONG por `tipo`, em vez de criar tabelas duplicadas. `voluntarios` permanece separado por seu vínculo específico com a ONG.
 2. **Fluxo rascunho → disponível → reservada → retirada → entregue:** estados `RASCUNHO`, `RESERVADA`, `RETIRADA` e `ENTREGUE` são detalhamento de projeto, não nomes integralmente fixados no backlog. O status `ENCERRADA` vem de HU09.
-3. **Termo versionado:** salvar texto/versão por histórico. O conteúdo depende de aprovação jurídica; não presumir que a Lei 14.016/2020 forneça isenção automática de responsabilidade.
+3. **Termo versionado:** doador e ONG recebem um texto adequado ao perfil, com PDF e aceite eletrônico no fim do cadastro. A versão, o usuário, o perfil e a data ficam registrados. Publicações e reservas reaproveitam esse aceite. Perfis existentes sem aceite da versão vigente veem o termo no próximo acesso. O texto acadêmico descreve as responsabilidades na retirada ou entrega e depende de revisão jurídica antes do uso operacional. A [Lei nº 15.224/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15224.htm) revogou a Lei nº 14.016/2020 e estabelece regras específicas para doação de alimentos.
 4. **Doação com vários itens:** oferta `doacoes` possui linhas em `itens_doacao`; atende o cenário de um estabelecimento oferecer itens diferentes na mesma retirada.
 5. **Controle de reserva:** uma doação não pode ter duas solicitações aceitas simultaneamente (índice único parcial no PostgreSQL); a atualização de `doacoes.status` é transacional no backend.
 6. **Notificações internas:** `notificacoes` atende o registro do aviso HU05, sem exigir serviço de e-mail ou push para a primeira etapa.

@@ -76,7 +76,8 @@ Decisão:
 Aceita `APROVADA` ou `REPROVADA`. A justificativa é obrigatória na reprovação e tem
 limite de 2000 caracteres. Campos extras são recusados. Só cadastros `PENDENTE` podem
 ser decididos; nova tentativa ou disputa concorrente retorna 409. O administrador não
-pode analisar um perfil pelo qual ele próprio é responsável. Não há reabertura nesta etapa.
+pode analisar um perfil pelo qual ele próprio é responsável. O reenvio de um comprovante
+após reprovação retorna o cadastro para a fila de análise.
 
 A atualização condicional do status, o histórico (quem/quando/motivo) e a notificação
 interna são salvos na mesma transação. Falha em qualquer gravação desfaz a decisão.
@@ -87,10 +88,65 @@ de notificações nesta entrega; o resultado é comunicado pela consulta de situ
 
 ## Escopo e validação
 
-A análise atual cobre os dados cadastrais. Na `main` em `cd5b084`, o usuário confirmou
-no navegador a aprovação e a reprovação de ONGs e doadores. O envio privado e a revisão
-de documentos seguem pendentes na HU05. O painel, as doações e as reservas usam a API
-e o PostgreSQL.
+Na `main` em `cd5b084`, o usuário confirmou no navegador a aprovação e a reprovação
+de ONGs e doadores. A HU05 adiciona um comprovante privado por perfil,
+com consulta dos metadados pelo responsável e download pelo administrador.
+
+### Documentos da HU05
+
+Os comprovantes cadastrais são opcionais e servem exclusivamente para conferir a veracidade das informações declaradas no cadastro.
+
+| Perfil | Comprovante opcional | Formatos |
+|---|---|---|
+| Doador pessoa física | Comprovante do próprio CPF | PDF ou foto |
+| Pessoa jurídica (empresa e ONG) | Comprovante de Inscrição e de Situação Cadastral do CNPJ emitido pela Receita Federal | PDF ou foto |
+
+A pessoa jurídica pode obter o comprovante no [serviço de emissão da Receita Federal](https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/). A revisão administrativa deve conferir se o CPF ou o CNPJ do documento corresponde ao número informado no cadastro.
+
+O envio aceita PDF, JPEG, PNG e WebP de até 5 MB. A API confere o tipo e a assinatura do arquivo.
+O cadastro pendente pode substituir o comprovante. O arquivo atual fica no PostgreSQL, com acesso
+ao download restrito à administração. A migration 008 habilita esse fluxo em bancos existentes.
+
+- `GET /api/auth/comprovante` consulta os metadados do comprovante do próprio cadastro.
+- `PUT /api/auth/comprovante` recebe o arquivo como corpo da requisição, com seu `Content-Type`.
+- `GET /api/admin/cadastros/{perfil}/{id}` inclui os metadados do comprovante no campo `comprovante`.
+- `GET /api/admin/cadastros/{perfil}/{id}/comprovante/{comprovante_id}` faz o download autenticado.
+
+### Conferência e descarte do comprovante
+
+Quando houver um comprovante enviado, o administrador confirma a conferência no painel.
+A decisão envia `comprovante_conferido_id`. A API valida se esse identificador ainda corresponde
+ao arquivo atual. Se o responsável substituir o arquivo antes da decisão, o administrador
+precisa atualizar o cadastro e conferir o novo comprovante.
+
+Ao aprovar ou reprovar, a API remove o arquivo do banco ativo na mesma transação que registra
+a decisão, o histórico e a notificação. O CPF ou CNPJ informado permanece no cadastro.
+A decisão sobre cadastros sem anexo segue o fluxo de análise cadastral existente.
+
+O prazo máximo definido para um comprovante cujo cadastro continua pendente de aprovação
+é de três dias úteis. O descarte por prazo ainda precisa ser implementado. A proposta é
+contar a partir do envio do arquivo atual, manter o cadastro pendente após o descarte e
+permitir novo envio. A contagem exclui sábados, domingos e feriados nacionais brasileiros.
+
+A empresa que opera o Prato Conectado é a controladora dos dados pessoais. Para o piloto
+acadêmico, a razão social usada é **Prato Conectado Tecnologia Ltda. (fictícia)**. Antes de usar
+documentos reais, a empresa deve publicar sua identificação e o canal para pedidos dos
+titulares, confirmar a necessidade e a base legal da coleta, publicar o
+aviso de privacidade e definir prazos para comprovantes de pedidos abandonados e para
+backups. Uma cópia anterior pode permanecer em backup até a expiração definida pela
+instituição. Arquivos baixados para conferência devem ser descartados pelo administrador
+após o uso. A instituição também deve estabelecer o procedimento de resposta a incidentes.
+Consulte a [LGPD](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm)
+e as [orientações da ANPD sobre incidentes](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis).
+
+### Reenvio após reprovação
+
+O responsável por uma ONG ou por um cadastro de doador pode reenviar o documento pelo aplicativo na tela que apresenta a reprovação e sua justificativa. Após um reenvio válido, o cadastro volta para `PENDENTE` e entra novamente na fila de análise do painel. A decisão anterior permanece no histórico e as operações de doação continuam bloqueadas até a aprovação.
+
+A futura área **Meus dados** permitirá que ONGs e doadores consultem seus dados e editem
+os campos que a equipe definir como alteráveis. Ela também dará acesso ao aviso de
+privacidade e ao canal para exercer os direitos do titular. A tela de envio já informa
+a finalidade da coleta e atualmente descreve o descarte ao registrar a decisão.
 
 Os testes em `backend/tests/test_admin.py` cobrem login, conta única, controle de acesso,
 os três perfis, decisões, justificativa, histórico/notificação, filtros, paginação,

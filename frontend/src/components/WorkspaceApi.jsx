@@ -70,7 +70,7 @@ export default function WorkspaceApi(props) {
       recarregar();
     }}
     catalogo={novaDoacao ? resultado : null}
-    publicar={form => publicarDoacaoApi(form, resultado.termo.id)}
+    publicar={publicarDoacaoApi}
     atualizar={atualizar}
     processando={processando}
     carregando={carregando}

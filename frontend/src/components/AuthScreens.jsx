@@ -3,6 +3,7 @@ import logoPratoConectado from '../assets/logo-prato-conectado.png';
 import { formatarCep, formatarCpf, formatarTelefone, formatarCnpj } from '../utils/formularios.js';
 import { FORM_INICIAL, ESTADOS, validarFormularioCadastro } from '../utils/cadastro.js';
 import GoogleIdentityButton from './GoogleIdentityButton.jsx';
+import EnvioComprovante from './EnvioComprovante.jsx';
 
 export function Logo({ large = false }) {
   return <span className={`logo ${large ? 'logo--large' : ''}`}>
@@ -129,6 +130,7 @@ export function PendingScreen({ usuario, theme, toggleTheme, onLogout, onRefresh
       <p>O cadastro de <strong>{usuario.nome}</strong> aguarda análise de um administrador.</p>
       <div className="pending-status"><span>Status do cadastro</span><strong>Pendente de aprovação</strong></div>
       <p className="field-hint">Até a aprovação, não é possível publicar ou reservar doações.</p>
+      <EnvioComprovante pessoaFisica={usuario.perfil === 'PESSOA_FISICA'} />
       {erro && <p className="alert alert--error" role="alert">{erro}</p>}
       <button type="button" onClick={atualizar} disabled={carregando} className="btn btn--yellow btn--wide">{carregando ? 'Consultando...' : 'Consultar situação'}</button>
       {!usuario.google_vinculado && <button type="button" onClick={onLink} className="btn btn--outline btn--wide">Vincular minha conta Google</button>}
@@ -141,8 +143,9 @@ export function RejectedScreen({ usuario, theme, toggleTheme, onLogout, onRefres
   async function atualizar() { setLoading(true); setErro(''); try { await onRefresh(); } catch (e) { setErro(e.message); } finally { setLoading(false); } }
   return <AuthShell theme={theme} toggleTheme={toggleTheme} tipo="REGISTER">
     <p className="eyebrow">ANÁLISE DO CADASTRO</p><h2 className="auth-title">Cadastro não aprovado</h2>
-    <p className="auth-subtitle">O cadastro de <strong>{usuario.nome}</strong> foi reprovado. Procure a equipe responsável para mais informações.</p>
+    <p className="auth-subtitle">O cadastro de <strong>{usuario.nome}</strong> foi reprovado. Reenvie o comprovante para solicitar nova análise.</p>
     {usuario.motivo_reprovacao && <p className="alert alert--error"><strong>Justificativa:</strong> {usuario.motivo_reprovacao}</p>}
+    <EnvioComprovante pessoaFisica={usuario.perfil === 'PESSOA_FISICA'} reprovado atualizar={onRefresh} />
     <div className="pending-status"><span>Status do cadastro</span><strong>Reprovado</strong></div>
     {erro && <p className="alert alert--error" role="alert">{erro}</p>}
     <button type="button" className="btn btn--yellow btn--wide" onClick={atualizar} disabled={loading}>{loading ? 'Consultando...' : 'Consultar situação'}</button>

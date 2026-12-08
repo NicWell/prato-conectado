@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { decidirCadastro, detalharCadastro, listarCadastros } from '../services/admin.js';
+import { baixarComprovante, decidirCadastro, detalharCadastro, listarCadastros } from '../services/admin.js';
 import WorkspaceLayout from './WorkspaceLayout.jsx';
 import './AdminPanel.css';
 
@@ -9,6 +9,7 @@ const STATUS_CLASSE = { APROVADA: 'status-tag--entregue', REPROVADA: 'status-tag
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const formatarData = valor => formatoData.format(new Date(valor));
 const focarDetalhe = elemento => { elemento?.focus(); };
+const EXTENSOES = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 function StatusCadastro({ status }) {
   return <span className={`status-tag ${STATUS_CLASSE[status] ?? ''}`}>{STATUS[status]}</span>;
@@ -20,6 +21,7 @@ export default function AdminPanel({ usuario, tema, alternarTema, sair }) {
   const [lista, setLista] = useState({ itens: [], total: 0 });
   const [detalhe, setDetalhe] = useState(null);
   const [motivo, setMotivo] = useState('');
+  const [conferido, setConferido] = useState(false);
   const [erro, setErro] = useState('');
   const [erroDecisao, setErroDecisao] = useState('');
   const [aviso, setAviso] = useState('');
@@ -45,12 +47,17 @@ export default function AdminPanel({ usuario, tema, alternarTema, sair }) {
     setRevisao(v => v + 1);
   }
   async function abrir(item) {
+    setConferido(false);
     setEnviando(true); setErro(''); setErroDecisao(''); setAviso(''); setDetalhe(null); setMotivo('');
     try { setDetalhe(await detalharCadastro(item.perfil, item.id)); }
     catch (e) { setErro(e.message); }
     finally { setEnviando(false); }
   }
   async function decidir(decisao) {
+    if (detalhe.comprovante && !conferido) {
+      setErroDecisao('Confirme a conferência do comprovante antes de decidir.');
+      return;
+    }
     if (decisao === 'REPROVADA' && !motivo.trim()) {
       setErroDecisao('Informe a justificativa da reprovação.');
       return;
@@ -58,7 +65,7 @@ export default function AdminPanel({ usuario, tema, alternarTema, sair }) {
     if (!window.confirm(`Confirma ${decisao === 'APROVADA' ? 'a aprovação' : 'a reprovação'} de ${detalhe.nome}?`)) return;
     setEnviando(true); setErroDecisao(''); setAviso('');
     try {
-      setDetalhe(await decidirCadastro(detalhe.perfil, detalhe.id, decisao, motivo));
+      setDetalhe(await decidirCadastro(detalhe.perfil, detalhe.id, decisao, motivo, detalhe.comprovante?.id));
       setAviso('Decisão registrada e situação do responsável atualizada.');
       recarregarLista();
     } catch (e) {
@@ -69,6 +76,21 @@ export default function AdminPanel({ usuario, tema, alternarTema, sair }) {
       } else {
         setErroDecisao(e.message);
       }
+    } finally { setEnviando(false); }
+  }
+  async function baixar() {
+    const { perfil, id, comprovante } = detalhe;
+    setEnviando(true); setErroDecisao('');
+    try {
+      const arquivo = await baixarComprovante(perfil, id, comprovante.id);
+      const url = URL.createObjectURL(arquivo);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `comprovante.${EXTENSOES[comprovante.formato]}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setErroDecisao(e.message);
     } finally { setEnviando(false); }
   }
   return (
@@ -177,6 +199,13 @@ export default function AdminPanel({ usuario, tema, alternarTema, sair }) {
                     ['Endereço', `${detalhe.logradouro}, ${detalhe.numero}${detalhe.complemento ? `, ${detalhe.complemento}` : ''}, ${detalhe.bairro}, ${detalhe.cidade} – ${detalhe.uf}, CEP ${detalhe.cep}`],
                   ].map(([titulo, valor]) => <div key={titulo}><dt>{titulo}</dt><dd>{valor}</dd></div>)}
                 </dl>
+                <p>{detalhe.comprovante ? `Comprovante enviado em ${formatarData(detalhe.comprovante.enviado_em)}` : 'Nenhum comprovante enviado.'}</p>
+                {detalhe.comprovante && <button type="button" className="btn btn--outline" disabled={enviando} onClick={baixar}>Baixar comprovante</button>}
+                {detalhe.comprovante && detalhe.status === 'PENDENTE' && <label className="checklist-item">
+                  <input type="checkbox" checked={conferido} onChange={e => setConferido(e.target.checked)} disabled={enviando} />
+                  Conferi o comprovante. O arquivo será descartado ao registrar a decisão.
+                </label>}
+                {erroDecisao && detalhe.status !== 'PENDENTE' && <p role="alert">{erroDecisao}</p>}
                 {detalhe.status === 'PENDENTE' && (
                   <div className="admin-detail-section">
                     <h3>Decisão da análise</h3>

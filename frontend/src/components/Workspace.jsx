@@ -10,8 +10,8 @@ const CHECKS = [
   ['embalagem', 'Embalagem fechada e identificada'],
   ['validade', 'Alimento dentro da validade'],
   ['conservacao', 'Sem sinais de estrago'],
-  ['termo', 'Li e aceito o termo de responsabilidade'],
 ];
+
 const vazio = () => ({ descricao: '', quantidade: '1', unidade: 'porções',
   validade: dataMaisDias(3), entrega: 'RETIRADA', retiradaData: dataMaisDias(1),
   retiradaInicio: '10:00', retiradaFim: '12:00', checklist: Object.fromEntries(CHECKS.map(([key]) => [key, false])) });
@@ -83,7 +83,6 @@ function DoacaoWizard({ publicar, navigate, catalogo }) {
   const [enviando, setEnviando] = useState(false);
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState('');
-  const [mostraTermo, setMostraTermo] = useState(false);
   function alterar(id, valor) { setForm(v => ({ ...v, [id]: valor })); setErros(e => ({ ...e, [id]: '' })); }
   async function proximo(e) {
     e.preventDefault();
@@ -123,9 +122,7 @@ function DoacaoWizard({ publicar, navigate, catalogo }) {
         <StepField id="retiradaInicio" label="Horário inicial" erro={erros.retiradaInicio}><input id="retiradaInicio" type="time" value={form.retiradaInicio} onChange={e => alterar('retiradaInicio', e.target.value)} /></StepField>
         <StepField id="retiradaFim" label="Horário final" erro={erros.retiradaFim}><input id="retiradaFim" type="time" value={form.retiradaFim} onChange={e => alterar('retiradaFim', e.target.value)} /></StepField>
       </div></>}
-      {passo === 3 && <><h2>Termo e checklist do doador</h2><div className="checklist">{CHECKS.map(([key, texto]) => <label key={key} className="checklist-item"><input type="checkbox" checked={form.checklist[key]} onChange={e => setForm(o => ({...o, checklist: {...o.checklist, [key]: e.target.checked}}))} /><span>{texto}</span></label>)}</div>
-        <button type="button" className="link-button term-link" onClick={() => setMostraTermo(v => !v)}>{mostraTermo ? 'Ocultar termo' : 'Ler termo de responsabilidade'}</button>
-        {mostraTermo && <div className="term-panel"><strong>{catalogo.termo.titulo} ({catalogo.termo.versao})</strong><p>{catalogo.termo.conteudo}</p></div>}
+      {passo === 3 && <><h2>Checklist do doador</h2><div className="checklist">{CHECKS.map(([key, texto]) => <label key={key} className="checklist-item"><input type="checkbox" checked={form.checklist[key]} onChange={e => setForm(o => ({...o, checklist: {...o.checklist, [key]: e.target.checked}}))} /><span>{texto}</span></label>)}</div>
         {erros.checklist && <p className="field-error" role="alert">{erros.checklist}</p>}
       </>}
       </div>
@@ -174,7 +171,7 @@ function Oportunidades({ doacoes, atualizar, processando }) {
   </>;
 }
 function FormularioRecebimento({ id, retirada, atualizar, processando, voluntarios, erroVoluntarios }) {
-  const checks = CHECKS.filter(([chave]) => chave !== 'termo');
+  const checks = CHECKS;
   function confirmar(evento) {
     evento.preventDefault();
     const respostas = new FormData(evento.currentTarget);

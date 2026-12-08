@@ -1,12 +1,14 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.auth import current_user, get_user_view
+from app.api.auth import current_user, get_user_view, perfil_participante
+from app.core.termo_pdf import gerar_termo_pdf
 from app.db.session import get_db
 from app.models import Usuario
-from app.schemas.doacoes import PublicacaoDoacao, RecebimentoDoacao
+from app.schemas.doacoes import AceiteTermo, PublicacaoDoacao, RecebimentoDoacao
 from app.services import doacoes
 
 router = APIRouter(prefix="/api/doacoes", tags=["Doações"])
@@ -16,6 +18,37 @@ router = APIRouter(prefix="/api/doacoes", tags=["Doações"])
 def catalogo(usuario: Usuario = Depends(current_user), db: Session = Depends(get_db)):
     doacoes.perfil_operacional(db, usuario, get_user_view(db, usuario), ("DOADOR",))
     return doacoes.catalogo(db)
+
+
+@router.get("/termo")
+def termo(usuario: Usuario = Depends(current_user), db: Session = Depends(get_db)):
+    modelo, cadastro_id = perfil_participante(db, usuario)
+    cadastro = db.get(modelo, cadastro_id)
+    dados = doacoes.termo_vigente(db, getattr(cadastro, "tipo", "DOADOR"))
+    parametros = doacoes.parametros_aceite(cadastro, usuario, dados["id"])
+    return {**dados, "aceito": doacoes.consultar_aceite(db, parametros) is not None}
+
+
+@router.post("/termo/aceite", status_code=204)
+def aceitar_termo(aceite: AceiteTermo, usuario: Usuario = Depends(current_user), db: Session = Depends(get_db)):
+    modelo, cadastro_id = perfil_participante(db, usuario)
+    doacoes.registrar_aceite(db, db.get(modelo, cadastro_id), usuario, aceite.termo_id)
+
+
+@router.get("/termo/{termo_id}/pdf", response_class=Response)
+def termo_pdf(termo_id: UUID, usuario: Usuario = Depends(current_user), db: Session = Depends(get_db)):
+    modelo, cadastro_id = perfil_participante(db, usuario)
+    tipo = getattr(db.get(modelo, cadastro_id), "tipo", "DOADOR")
+    dados = db.execute(text("""
+        SELECT titulo, versao,
+               CASE WHEN :tipo = 'ONG' THEN COALESCE(conteudo_ong, conteudo) ELSE conteudo END AS conteudo
+        FROM termos_responsabilidade WHERE id = :id
+    """), {"id": termo_id, "tipo": tipo}).mappings().first()
+    if dados is None:
+        raise HTTPException(404, "Termo não encontrado.")
+    return Response(gerar_termo_pdf(dados), media_type="application/pdf", headers={
+        "Content-Disposition": 'attachment; filename="termo-responsabilidade.pdf"',
+    })
 
 
 @router.get("")

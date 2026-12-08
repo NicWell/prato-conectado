@@ -16,10 +16,13 @@ Consulte os contratos de [cadastro](cadastro_real.md), [login](integracao_login.
 
 A revisão da `main` em `cdd18dc` confirmou 111 testes de backend em PostgreSQL isolado e 26 testes de frontend, além de lint e build. A validação no navegador da versão `cd5b084` está registrada na [matriz de rastreabilidade](requisitos_e_rastreabilidade.md#acompanhamento-do-aceite).
 
+Na branch `feat/hu05-revisao-documental`, o cadastro ganhou envio opcional de comprovantes, conferência administrativa com descarte após a decisão e aceite eletrônico do termo em PDF, uma vez por versão e com texto adequado a doadores e ONGs. Passaram 114 testes de backend em PostgreSQL isolado com as migrations até 009 e 27 testes de frontend, além de lint e build. Os dois PDFs foram inspecionados visualmente.
+
 ## Próximas entregas
 
-1. Implementar envio privado e revisão de documentos na HU05.
-2. Registrar o aceite formal na planilha do projeto.
+1. Homologar no navegador o aceite cadastral da HU07 e o envio opcional, reenvio, download privado, conferência e descarte da HU05.
+2. Implementar o descarte por prazo de até três dias úteis para comprovantes de cadastros pendentes, considerando apenas feriados nacionais brasileiros além dos fins de semana.
+3. Registrar o aceite formal na planilha do projeto. Validar juridicamente a minuta antes do uso real e publicar o aviso de privacidade na futura tela **Meus dados**.
 
 A recuperação de senha pela API segue pendente.
 
@@ -30,7 +33,7 @@ A recuperação de senha pela API segue pendente.
 | [`diagramas/diagrama_classes.md`](diagramas/diagrama_classes.md) | Diagrama UML conceitual editável no VS Code |
 | [`diagramas/diagrama_banco.md`](diagramas/diagrama_banco.md) | Diagrama entidade-relacionamento (Mermaid) |
 | [`banco/modelo_banco.dbml`](banco/modelo_banco.dbml) | Modelo relacional DBML editável / importável |
-| [`../database/schema_postgresql.sql`](../database/schema_postgresql.sql) | Baseline histórico; aplicar também migrations 002–007 |
+| [`../database/schema_postgresql.sql`](../database/schema_postgresql.sql) | Baseline histórico; aplicar também migrations 002–009 |
 | [`banco/dicionario_dados.md`](banco/dicionario_dados.md) | Tabelas, colunas e tipos exatos |
 | [`requisitos_e_rastreabilidade.md`](requisitos_e_rastreabilidade.md) | Vinculação de cada HU com tabelas e critérios de aceite |
 | [`regras_de_negocio.md`](regras_de_negocio.md) | Validações de domínio e questões pendentes |
@@ -57,6 +60,8 @@ psql -U postgres -d prato_conectado -f database/004_google.sql
 psql -U postgres -d prato_conectado -f database/005_painel_administrativo.sql
 psql -U postgres -d prato_conectado -f database/006_publicacao_reserva.sql
 psql -U postgres -d prato_conectado -f database/007_voluntario_reserva.sql
+psql -U postgres -d prato_conectado -f database/008_comprovantes_cadastro.sql
+psql -U postgres -d prato_conectado -f database/009_termo_doacao_coleta.sql
 ```
 
 Execute esses comandos na raiz e somente em banco vazio. Para banco existente, siga [migrations e backup](../database/README.md). Não é necessário criar banco para visualizar diagramas.
