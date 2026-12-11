@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CompleteProfileScreen, GoogleLinkScreen, LoginScreen, PendingScreen, RegisterScreen, RejectedScreen, ResetScreen } from './components/AuthScreens.jsx';
 import WorkspaceApi from './components/WorkspaceApi.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
+import TermoCadastro from './components/TermoCadastro.jsx';
 import { destino, perfilIncompleto } from './utils/sessao.js';
 import { cadastrarApi, completarPerfilApi, loginApi, loginGoogleApi, logoutApi, usuarioSessaoApi, validarSessaoApi, vincularGoogleApi } from './services/auth.js';
 
@@ -74,6 +75,7 @@ export default function App() {
   if (!pronto) return <div className="loading-screen" role="status">Carregando Prato Conectado...</div>;
   if (fatal) return <div className="loading-screen"><h1>Não foi possível consultar a sessão</h1><p>{fatal}</p><button className="btn btn--red" onClick={() => window.location.reload()}>Tentar novamente</button></div>;
   let tela;
+  let verificarTermo = false;
   if (usuario?.papel_sistema === 'ADMINISTRADOR') {
     tela = <AdminPanel usuario={usuario} tema={tema} alternarTema={alternarTema} sair={sair} />;
   } else if (rota === '/sair') { // O botão de conclusão posterior usa navegação declarativa.
@@ -85,8 +87,10 @@ export default function App() {
   } else if (usuario?.status === 'REPROVADA' || usuario?.status === 'REPROVADO') {
     tela = <RejectedScreen usuario={usuario} theme={tema} toggleTheme={alternarTema} onLogout={sair} onRefresh={consultarSituacao} />;
   } else if (usuario?.status === 'PENDENTE') {
+    verificarTermo = true;
     tela = <PendingScreen usuario={usuario} theme={tema} toggleTheme={alternarTema} onLogout={sair} onRefresh={consultarSituacao} onLink={() => navegar('/vincular-google')} />;
   } else if (usuario?.status === 'APROVADA') {
+    verificarTermo = true;
     const rotaApp = rota.startsWith('/app/') ? rota : '/app/inicio';
     tela = <WorkspaceApi key={`${usuario.id}:${rotaApp}`} usuario={usuario} tema={tema} alternarTema={alternarTema} rota={rotaApp} navegar={navegar} sair={sair} vincularGoogle={!usuario.google_vinculado ? () => navegar('/vincular-google') : null} />;
   } else if (rota === '/cadastro') {
@@ -97,7 +101,7 @@ export default function App() {
     tela = <LoginScreen theme={tema} toggleTheme={alternarTema} onLogin={entrar} onGoogleLogin={entrarGoogle} navigate={navegar} onReset={() => navegar('/recuperar-senha')} />;
   }
   return <>
-    {tela}
+    {verificarTermo ? <TermoCadastro key={usuario.id} usuario={usuario} theme={tema} toggleTheme={alternarTema} sair={sair}>{tela}</TermoCadastro> : tela}
     {aviso && <div className="toast" role="status"><span>{aviso}</span><button type="button" onClick={() => setAviso('')} aria-label="Fechar aviso">×</button></div>}
   </>;
 }

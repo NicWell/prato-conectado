@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, Uuid, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text, Uuid, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -74,6 +74,23 @@ class DoadorPessoaFisica(Base):
     cep: Mapped[str] = mapped_column(String(8), nullable=False)
     status_verificacao: Mapped[str] = mapped_column(String(12), nullable=False, default="PENDENTE")
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ComprovanteCadastro(Base):
+    __tablename__ = "comprovantes_cadastro"
+    __table_args__ = (
+        CheckConstraint("(organizacao_id IS NULL) <> (doador_pf_id IS NULL)", name="chk_comprovante_perfil"),
+        CheckConstraint("length(conteudo) BETWEEN 1 AND 5242880", name="chk_comprovante_tamanho"),
+        CheckConstraint("formato IN ('application/pdf', 'image/jpeg', 'image/png', 'image/webp')",
+                        name="chk_comprovante_formato"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    organizacao_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("organizacoes.id"), unique=True)
+    doador_pf_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), ForeignKey("doadores_pessoa_fisica.id"), unique=True)
+    enviado_por_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("usuarios.id"))
+    formato: Mapped[str] = mapped_column(String(32))
+    conteudo: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    enviado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class DesafioGoogle(Base):

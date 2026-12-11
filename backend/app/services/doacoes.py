@@ -26,14 +26,55 @@ def categorias_ativas(db):
 
 
 def catalogo(db):
-    categorias = categorias_ativas(db)
+    return {"categorias": categorias_ativas(db)}
+
+
+def termo_vigente(db, tipo="DOADOR"):
     termo = db.execute(text("""
-        SELECT id, versao, titulo, conteudo FROM termos_responsabilidade
+        SELECT id, versao, titulo,
+               CASE WHEN :tipo = 'ONG' THEN COALESCE(conteudo_ong, conteudo) ELSE conteudo END AS conteudo
+        FROM termos_responsabilidade
         WHERE ativo ORDER BY criado_em DESC, id DESC LIMIT 1
-    """)).mappings().first()
+    """), {"tipo": tipo}).mappings().first()
     if termo is None:
         raise HTTPException(503, "Nenhum termo de responsabilidade está disponível.")
-    return {"categorias": categorias, "termo": dict(termo)}
+    return dict(termo)
+
+
+def parametros_aceite(cadastro, usuario, termo_id):
+    pessoa_fisica = isinstance(cadastro, DoadorPessoaFisica)
+    return {
+        "termo_id": termo_id, "usuario_id": usuario.id,
+        "organizacao_id": None if pessoa_fisica else cadastro.id,
+        "doador_pf_id": cadastro.id if pessoa_fisica else None,
+    }
+
+
+def consultar_aceite(db, parametros):
+    return db.scalar(text("""
+        SELECT id FROM aceites_termo
+        WHERE termo_id = :termo_id AND usuario_id = :usuario_id
+          AND (organizacao_id = :organizacao_id OR doador_pf_id = :doador_pf_id)
+    """), parametros)
+
+
+def registrar_aceite(db, cadastro, usuario, termo_id):
+    if termo_id != termo_vigente(db)["id"]:
+        raise HTTPException(409, "O termo foi atualizado. Leia a nova versão.")
+    db.execute(text("""
+        INSERT INTO aceites_termo (termo_id, usuario_id, organizacao_id, doador_pf_id)
+        VALUES (:termo_id, :usuario_id, :organizacao_id, :doador_pf_id)
+        ON CONFLICT DO NOTHING
+    """), parametros_aceite(cadastro, usuario, termo_id))
+    db.commit()
+
+
+def exigir_aceite(db, cadastro, usuario):
+    parametros = parametros_aceite(cadastro, usuario, termo_vigente(db)["id"])
+    aceite_id = consultar_aceite(db, parametros)
+    if aceite_id is None:
+        raise HTTPException(403, "Aceite o termo de responsabilidade do cadastro para continuar.")
+    return {**parametros, "aceite_id": aceite_id}
 
 
 def listar(db, cadastro, tipo):
@@ -76,29 +117,13 @@ def publicar(db, cadastro, usuario, dados):
     """), {"nome": dados.categoria})
     if categoria_id is None:
         raise HTTPException(422, "Selecione uma categoria ativa.")
-    if dados.termo_id != catalogo(db)["termo"]["id"]:
-        raise HTTPException(409, "O termo foi atualizado. Reabra o formulário e leia a nova versão.")
-
-    pessoa_fisica = isinstance(cadastro, DoadorPessoaFisica)
     valores = {
+        **exigir_aceite(db, cadastro, usuario),
         **dados.model_dump(exclude={"checklist"}),
         "categoria_id": categoria_id,
         "titulo": dados.descricao,
-        "usuario_id": usuario.id,
-        "organizacao_id": None if pessoa_fisica else cadastro.id,
-        "doador_pf_id": cadastro.id if pessoa_fisica else None,
-        "respostas": json.dumps(dados.checklist.model_dump(exclude={"termo"})),
+        "respostas": json.dumps(dados.checklist.model_dump()),
     }
-    db.execute(text("""
-        INSERT INTO aceites_termo (termo_id, usuario_id, organizacao_id, doador_pf_id)
-        VALUES (:termo_id, :usuario_id, :organizacao_id, :doador_pf_id)
-        ON CONFLICT DO NOTHING
-    """), valores)
-    valores["aceite_id"] = db.scalar(text("""
-        SELECT id FROM aceites_termo
-        WHERE termo_id = :termo_id AND usuario_id = :usuario_id
-          AND (organizacao_id = :organizacao_id OR doador_pf_id = :doador_pf_id)
-    """), valores)
     valores["doacao_id"] = db.scalar(text("""
         INSERT INTO doacoes (doador_id, doador_pf_id, criado_por_id, aceite_termo_id, titulo,
                              descricao, modalidade, inicio_retirada, fim_retirada, status)
@@ -137,6 +162,7 @@ def reservar(db, ong, usuario, doacao_id):
     """), valores):
         return {"id": doacao_id, "status": "RESERVADA"}
 
+    valores.update(exigir_aceite(db, ong, usuario))
     atualizada = db.scalar(text("""
         UPDATE doacoes d SET status = 'RESERVADA', atualizado_em = clock_timestamp()
         WHERE d.id = :id AND d.status = 'DISPONIVEL' AND d.fim_retirada > clock_timestamp()
@@ -153,10 +179,11 @@ def reservar(db, ong, usuario, doacao_id):
     if atualizada is None:
         raise HTTPException(409, "Esta doação já não está disponível.")
     db.execute(text("""
-        INSERT INTO solicitacoes_doacao (doacao_id, ong_id, solicitado_por_id, status, respondido_em)
-        VALUES (:id, :ong_id, :usuario_id, 'ACEITA', clock_timestamp())
+        INSERT INTO solicitacoes_doacao (doacao_id, ong_id, solicitado_por_id, status, respondido_em, aceite_termo_id)
+        VALUES (:id, :ong_id, :usuario_id, 'ACEITA', clock_timestamp(), :aceite_id)
         ON CONFLICT (doacao_id, ong_id) WHERE status IN ('PENDENTE', 'ACEITA')
-        DO UPDATE SET status = 'ACEITA', respondido_em = EXCLUDED.respondido_em
+        DO UPDATE SET status = 'ACEITA', respondido_em = EXCLUDED.respondido_em,
+                      solicitado_por_id = EXCLUDED.solicitado_por_id, aceite_termo_id = EXCLUDED.aceite_termo_id
     """), valores)
     db.execute(text("""
         INSERT INTO historico_doacao (doacao_id, alterado_por_id, status_anterior, status_novo)

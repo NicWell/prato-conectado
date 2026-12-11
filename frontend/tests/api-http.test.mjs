@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cadastrarApi, completarPerfilApi, loginApi, loginGoogleApi, logoutApi, requisicaoApi, usuarioSessaoApi, validarSessaoApi, vincularGoogleApi } from '../src/services/auth.js';
-import { decidirCadastro, detalharCadastro, listarCadastros } from '../src/services/admin.js';
-import { atualizarDoacaoApi } from '../src/services/doacoes.js';
+import { baixarComprovante, decidirCadastro, detalharCadastro, listarCadastros } from '../src/services/admin.js';
+import { aceitarTermoApi, atualizarDoacaoApi } from '../src/services/doacoes.js';
 import { destino } from '../src/utils/sessao.js';
 
 class MemoryStorage {
@@ -21,6 +21,21 @@ function instalarFetch(retorno) {
   return chamadas;
 }
 function json(data,status=200) { return { ok: status>=200 && status<300, status, json: async()=>data }; }
+
+test('envio e download de comprovante preservam o binário e exigem sessão', async () => {
+  sessionStorage.setItem('prato_conectado_api_access_token', 'jwt-teste');
+  const arquivo = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+  const chamadas = instalarFetch((url) => url.includes('/api/admin/')
+    ? { ok: true, blob: async () => arquivo }
+    : json({ id: 'arquivo-id' }));
+  const dados = await requisicaoApi('/api/auth/comprovante', { method: 'PUT', autenticada: true, arquivo });
+  assert.equal(dados.id, 'arquivo-id');
+  assert.equal(chamadas[0].opcoes.body, arquivo);
+  assert.equal(chamadas[0].opcoes.headers['Content-Type'], 'application/pdf');
+  assert.equal(await baixarComprovante('ONG', 'perfil-id', dados.id), arquivo);
+  assert.ok(chamadas[1].url.endsWith('/api/admin/cadastros/ONG/perfil-id/comprovante/arquivo-id'));
+  for (const chamada of chamadas) assert.equal(chamada.opcoes.headers.Authorization, 'Bearer jwt-teste');
+});
 
 test('administrador sem perfil vai ao painel e participantes mantêm seus destinos', () => {
   assert.equal(destino({ papel_sistema: 'ADMINISTRADOR', cadastro_completo: false, tipo: 'SEM_ORGANIZACAO', status: 'PENDENTE' }), '/admin/cadastros');
@@ -140,15 +155,18 @@ test('operação protegida sem JWT encerra sessão e avisa expiração', async (
   assert.ok(eventos.includes('prato:sessao-expirada'));
 });
 
-test('ações de doação enviam o JWT e o checklist somente no recebimento', async () => {
+test('aceite ocorre no cadastro e ações da doação usam a sessão', async () => {
   sessionStorage.setItem('prato_conectado_api_access_token', 'jwt-doacao');
   const chamadas = instalarFetch(() => json({ id: 'doacao-id' }));
   const checklist = { temperatura: true, embalagem: true, validade: true, conservacao: true };
+  const aceite = { termo_id: 'termo-id', aceita_termo: true };
+  await aceitarTermoApi('termo-id');
   for (const acao of ['RESERVAR', 'CANCELAR', 'RETIRAR']) {
     await atualizarDoacaoApi('doacao-id', acao);
   }
   await atualizarDoacaoApi('doacao-id', 'RECEBER', checklist);
   assert.deepEqual(chamadas.map(({ url }) => new URL(url).pathname), [
+    '/api/doacoes/termo/aceite',
     '/api/doacoes/doacao-id/reserva',
     '/api/doacoes/doacao-id/cancelamento',
     '/api/doacoes/doacao-id/retirada',
@@ -158,7 +176,8 @@ test('ações de doação enviam o JWT e o checklist somente no recebimento', as
     assert.equal(opcoes.method, 'POST');
     assert.equal(opcoes.headers.Authorization, 'Bearer jwt-doacao');
   }
-  assert.ok(chamadas.slice(0, 3).every(({ opcoes }) => opcoes.body === undefined));
-  assert.deepEqual(JSON.parse(chamadas[3].opcoes.body), checklist);
+  assert.deepEqual(JSON.parse(chamadas[0].opcoes.body), aceite);
+  assert.ok(chamadas.slice(1, 4).every(({ opcoes }) => opcoes.body === undefined));
+  assert.deepEqual(JSON.parse(chamadas[4].opcoes.body), checklist);
   sessionStorage.clear();
 });

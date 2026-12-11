@@ -35,8 +35,9 @@ Esse Compose precisa de uma API acessível pelo navegador. Use outra porta caso 
 ## Navegação e sessão
 
 - Conta Google sem perfil: completar cadastro.
-- Cadastro completo e `PENDENTE`: aguardar análise; permite consultar situação e vincular Google.
-- `REPROVADA`: tela de reprovação.
+- Ao concluir o perfil, a tela apresenta o termo em PDF adequado ao doador ou à ONG. O aceite eletrônico é solicitado uma vez por versão, inclusive para perfis existentes sem aceite vigente.
+- Cadastro completo e `PENDENTE`: aguardar análise, consultar situação, enviar comprovante opcional ou vincular Google.
+- `REPROVADA`: consultar a justificativa e reenviar o comprovante para retornar à fila.
 - `APROVADA`: painel com operações de doação persistidas.
 - JWT expirado/inválido: limpar sessão e voltar ao login com aviso, inclusive após recarregar.
 - Falha de rede/servidor na consulta inicial: preservar sessão e oferecer nova tentativa.

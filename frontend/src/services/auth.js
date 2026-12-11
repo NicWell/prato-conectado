@@ -51,9 +51,10 @@ export function usuarioSessaoApi() {
   catch { logoutApi(); return null; }
 }
 
-export async function requisicaoApi(path, { method = 'GET', payload, autenticada = false } = {}) {
+export async function requisicaoApi(path, { method = 'GET', payload, arquivo, binario = false, autenticada = false } = {}) {
   const headers = { Accept: 'application/json' };
   if (payload !== undefined) headers['Content-Type'] = 'application/json';
+  if (arquivo) headers['Content-Type'] = arquivo.type;
   if (autenticada) {
     const token = sessionStorage.getItem(TOKEN_KEY);
     if (!token) {
@@ -65,10 +66,12 @@ export async function requisicaoApi(path, { method = 'GET', payload, autenticada
   }
   let resposta;
   try {
-    resposta = await fetch(`${API_URL}${path}`, { method, headers, ...(payload !== undefined ? { body: JSON.stringify(payload) } : {}) });
+    const body = arquivo ?? (payload === undefined ? undefined : JSON.stringify(payload));
+    resposta = await fetch(`${API_URL}${path}`, { method, headers, ...(body !== undefined ? { body } : {}) });
   } catch {
     throw new ApiError('Não foi possível conectar à API. Verifique se o backend está funcionando.');
   }
+  if (resposta.ok && binario) return resposta.blob();
   const corpo = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {
     const erro = interpretarErro(resposta.status, corpo);

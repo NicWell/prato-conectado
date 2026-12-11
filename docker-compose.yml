@@ -17,6 +17,8 @@ services:
       - ./database/005_painel_administrativo.sql:/docker-entrypoint-initdb.d/05_painel_administrativo.sql:ro
       - ./database/006_publicacao_reserva.sql:/docker-entrypoint-initdb.d/06_publicacao_reserva.sql:ro
       - ./database/007_voluntario_reserva.sql:/docker-entrypoint-initdb.d/07_voluntario_reserva.sql:ro
+      - ./database/008_comprovantes_cadastro.sql:/docker-entrypoint-initdb.d/08_comprovantes_cadastro.sql:ro
+      - ./database/009_termo_doacao_coleta.sql:/docker-entrypoint-initdb.d/09_termo_doacao_coleta.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s

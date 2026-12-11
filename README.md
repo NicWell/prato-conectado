@@ -9,10 +9,11 @@ Monorepositório: `frontend/` (React/Vite), `backend/` (FastAPI), `database/` (P
 - `docker-compose.yml` inicia **db + backend + frontend**; `docker-compose.frontend.yml` inicia somente o frontend e requer a API acessível.
 - Cadastro real em `POST /api/auth/cadastro`: ONG e empresa com CNPJ numérico/alfanumérico; doador pessoa física com CPF. Conta, credencial e perfil são criados em transação, sempre `PENDENTE`.
 - Login Google, vinculação explícita e conclusão de perfil estão implementados no backend e integrados ao React/GIS. Configure `GOOGLE_CLIENT_ID`, repassado ao build como `VITE_GOOGLE_CLIENT_ID`: [contrato Google](docs/integracao_google.md).
-- Painel administrativo integrado à API: conta exclusiva da equipe, consulta de ONGs/doadores, aprovação e reprovação justificada, histórico e notificação interna. Veja [configuração e criação da conta](docs/painel_administrativo.md). Revisão documental ainda pendente.
+- Painel administrativo integrado à API: conta exclusiva da equipe, consulta de ONGs/doadores, aprovação e reprovação justificada, histórico e notificação interna. O responsável pode enviar ou reenviar um comprovante privado para download no painel. Veja [configuração e fluxo documental](docs/painel_administrativo.md).
+- Ao concluir o perfil, o doador ou a ONG aceita eletronicamente o termo em PDF adequado ao seu papel. O aceite é registrado uma vez por versão e reaproveitado ao publicar ou reservar. O comprovante cadastral é opcional e descartado do banco ativo na decisão administrativa. Veja [cadastro e aceite](docs/cadastro_real.md).
 - Doadores aprovados (empresa ou PF) publicam ofertas e ONGs aprovadas reservam pelo PostgreSQL. Cada oferta admite uma reserva, e os dois perfis consultam seu status ao recarregar. A reserva é imediata e pode ocorrer antes da janela. Cancelamento, retirada, recebimento com checklist da ONG e encerramento automático também são persistidos. A recuperação de senha segue pendente.
 - ONGs aprovadas podem cadastrar voluntários e associar um deles à reserva ao confirmar o recebimento de uma coleta.
-- Contrato: [cadastro real](docs/cadastro_real.md). Banco existente: aplicar as [migrations pendentes até 007](database/README.md) antes de iniciar o backend atualizado, sem remover volumes.
+- Contrato: [cadastro real](docs/cadastro_real.md). Banco existente: aplicar as [migrations pendentes até 009](database/README.md) antes de iniciar o backend atualizado, sem remover volumes.
 
 ## Iniciar no Windows (PowerShell)
 

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -9,7 +11,9 @@ from app.core.security import issue_access_token, read_access_token, verify_pass
 from app.db.session import get_db
 from app.models import AnaliseCadastro, CredencialLocal, DoadorPessoaFisica, Organizacao, Usuario
 from app.schemas.cadastro import CadastroPayload, PerfilPayload
+from app.schemas.comprovantes import ComprovantePublico
 from app.services.cadastro import CadastroDuplicado, cadastrar_conta, completar_perfil
+from app.services import comprovantes
 
 router = APIRouter(prefix="/api/auth", tags=["Autenticação"])
 bearer = HTTPBearer(auto_error=False)
@@ -128,6 +132,27 @@ def current_user(
 @router.get("/me", response_model=UsuarioPublico)
 def me(usuario: Usuario = Depends(current_user), db: Session = Depends(get_db)):
     return get_user_view(db, usuario)
+
+
+def perfil_participante(db, usuario):
+    perfil = get_user_view(db, usuario)
+    if usuario.papel_sistema != "USUARIO" or not perfil.cadastro_completo:
+        raise HTTPException(403, "A operação exige um perfil de participante.")
+    modelo = DoadorPessoaFisica if perfil.perfil == "PESSOA_FISICA" else Organizacao
+    return modelo, UUID(perfil.id)
+
+
+@router.get("/comprovante", response_model=ComprovantePublico | None)
+def consultar_comprovante(usuario: Usuario = Depends(current_user), db: Session = Depends(get_db)):
+    modelo, cadastro_id = perfil_participante(db, usuario)
+    return comprovantes.consultar(db, modelo, cadastro_id)
+
+
+@router.put("/comprovante", response_model=ComprovantePublico)
+def enviar_comprovante(usuario: Usuario = Depends(current_user), arquivo=Depends(comprovantes.ler_arquivo),
+                       db: Session = Depends(get_db)):
+    modelo, cadastro_id = perfil_participante(db, usuario)
+    return comprovantes.enviar(db, modelo, cadastro_id, usuario, arquivo)
 
 
 @router.post("/perfil", response_model=UsuarioPublico, status_code=status.HTTP_201_CREATED)

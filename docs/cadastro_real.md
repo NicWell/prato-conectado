@@ -1,6 +1,6 @@
 # Cadastro real — contrato backend / frontend
 
-Implementado: cadastro por e-mail/senha de ONG, empresa e pessoa física. Login/vinculação Google e conclusão de perfil autenticada estão descritos em [integração Google](integracao_google.md). Aprovação administrativa, verificação de e-mail local, documentos e recuperação de senha continuam pendentes. O React integra cadastro e conclusão de perfil via `services/auth.js` e `AuthScreens.jsx`.
+O cadastro por e-mail e senha atende a ONG, empresa e doador pessoa física. O React integra o cadastro e a conclusão do perfil via `services/auth.js` e `AuthScreens.jsx`. Consulte a [integração Google](integracao_google.md) para login, vinculação e primeiro acesso.
 
 ## Conta e perfil
 
@@ -64,10 +64,17 @@ Campos incompatíveis devem ser omitidos ou enviados como `null`. Campos desconh
 
 `usuario` conserva `id`, `usuario_id`, `nome`, `email`, `responsavel`, `tipo`, `perfil`, `status`, `papel_sistema` e acrescenta `cadastro_completo` e `google_vinculado`. `id` identifica a organização ou o perfil PF; `usuario_id` identifica a conta. O novo valor de `perfil` é `PESSOA_FISICA`. CPF, CNPJ, endereço e senha não são expostos por cadastro, login ou `/me`.
 
-O frontend não deve enviar `status`, `papel_sistema`, `ativo`, `google_sub` ou IDs. O contrato de sucesso do login permanece igual; erros `422` agora omitem valores recebidos para proteger dados pessoais. A integração React do cadastro está implementada; o fluxo documental e a aprovação continuam pendentes.
+O frontend envia apenas os dados do formulário. O servidor define `status`, `papel_sistema`, `ativo`, `google_sub` e os identificadores. O contrato do login permanece igual, e os erros `422` omitem os valores recebidos para proteger dados pessoais.
+
+## Termo de responsabilidade e conferência cadastral
+
+1. Depois de concluir o perfil, o responsável lê o termo de responsabilidade, com PDF adequado a doador ou ONG, e registra o aceite eletrônico. Perfis existentes sem o aceite vigente veem essa etapa no próximo acesso.
+2. Com o cadastro pendente de aprovação, o responsável pode enviar um comprovante de CPF ou CNPJ, em PDF ou foto. O envio é opcional. A administração utiliza o arquivo exclusivamente para conferir os dados declarados.
+3. O administrador aprova ou reprova o cadastro. Se houver um arquivo, a confirmação da conferência e o descarte do comprovante fazem parte da decisão. Após reprovação, um reenvio válido devolve o cadastro à fila. O CPF ou CNPJ informado e o histórico da análise permanecem registrados.
+4. Depois da aprovação, doadores publicam e ONGs reservam com o aceite cadastral da versão vigente. As operações dispensam novo aceite e envio de comprovantes.
+
+Consulte o [painel administrativo](painel_administrativo.md) para os formatos, as permissões e as regras de descarte.
 
 ## Limites
 
-Não há edição, upload, aprovação, consulta de documentos ou revogação de token. Google autentica a conta e permite completar o perfil pelo endpoint protegido `/api/auth/perfil`, que recebe os mesmos campos de perfil sem `email`, `senha` e `responsavel`. Vinculação com conta local exige JWT, senha atual e identidade Google verificada, sem união automática por e-mail.
-
-As tabelas futuras de doação/termos ainda referenciam `organizacoes`. Antes de habilitar operações para PF, será necessário evoluir esses relacionamentos e sua aprovação. Esta entrega permite cadastro/login PF; não oferece operações de doação no backend.
+Google autentica a conta e permite completar o perfil pelo endpoint protegido `/api/auth/perfil`, com os mesmos campos de perfil, exceto `email`, `senha` e `responsavel`. A vinculação com uma conta local exige JWT, senha atual e identidade Google verificada. A edição parcial do cadastro, a recuperação de senha e a revogação de token no servidor seguem pendentes.

@@ -8,8 +8,16 @@ export function listarCadastros({ status = 'PENDENTE', perfil = '', busca = '', 
 export function detalharCadastro(perfil, id) {
   return requisicaoApi(`/api/admin/cadastros/${perfil}/${id}`, { autenticada: true });
 }
-export function decidirCadastro(perfil, id, decisao, justificativa) {
+export function baixarComprovante(perfil, id, comprovanteId) {
+  return requisicaoApi(`/api/admin/cadastros/${perfil}/${id}/comprovante/${comprovanteId}`, {
+    autenticada: true, binario: true,
+  });
+}
+export function decidirCadastro(perfil, id, decisao, justificativa, comprovanteConferidoId) {
   return requisicaoApi(`/api/admin/cadastros/${perfil}/${id}/decisao`, {
-    autenticada: true, method: 'POST', payload: { decisao, justificativa: justificativa.trim() || null },
+    autenticada: true, method: 'POST', payload: {
+      decisao, justificativa: justificativa.trim() || null,
+      ...(comprovanteConferidoId ? { comprovante_conferido_id: comprovanteConferidoId } : {}),
+    },
   });
 }

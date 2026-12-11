@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.comprovantes import ComprovantePublico
+
 Perfil = Literal["ONG", "EMPRESA", "PESSOA_FISICA"]
 StatusCadastro = Literal["PENDENTE", "APROVADA", "REPROVADA"]
 
@@ -12,6 +14,7 @@ class DecisaoPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     decisao: Literal["APROVADA", "REPROVADA"]
     justificativa: str | None = Field(default=None, max_length=2000)
+    comprovante_conferido_id: UUID | None = None
 
     @field_validator("justificativa")
     @classmethod
@@ -65,3 +68,4 @@ class CadastroDetalhe(CadastroResumo):
     cep: str
     capacidade_atendimento: int | None
     historico: list[AnalisePublica]
+    comprovante: ComprovantePublico | None = None

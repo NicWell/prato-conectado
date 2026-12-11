@@ -30,7 +30,7 @@ def db():
         scripts = Path(__file__).resolve().parents[2] / "database"
         with engine.connect() as conn:
             for script in ("schema_postgresql.sql", "002_credenciais_locais.sql", "003_cadastro_real.sql", "004_google.sql", "005_painel_administrativo.sql", "006_publicacao_reserva.sql",
-                           "007_voluntario_reserva.sql"):
+                           "007_voluntario_reserva.sql", "008_comprovantes_cadastro.sql", "009_termo_doacao_coleta.sql"):
                 conn.connection.driver_connection.execute((scripts / script).read_text(encoding="utf-8"))
                 conn.commit()
     else:

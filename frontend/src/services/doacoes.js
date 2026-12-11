@@ -7,6 +7,26 @@ export function catalogoDoacoesApi() {
   return requisicaoApi(`${caminho}/catalogo`, { autenticada: true });
 }
 
+export function consultarTermoApi() {
+  return requisicaoApi(`${caminho}/termo`, { autenticada: true });
+}
+
+export function aceitarTermoApi(id) {
+  return requisicaoApi(`${caminho}/termo/aceite`, {
+    method: 'POST', autenticada: true, payload: { termo_id: id, aceita_termo: true },
+  });
+}
+
+export async function baixarTermoApi(id) {
+  const pdf = await requisicaoApi(`${caminho}/termo/${encodeURIComponent(id)}/pdf`, { autenticada: true, binario: true });
+  const url = URL.createObjectURL(pdf);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'termo-responsabilidade.pdf';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export async function listarDoacoesApi() {
   const ofertas = await requisicaoApi(caminho, { autenticada: true });
   return ofertas.map(oferta => {
@@ -23,7 +43,7 @@ export async function listarDoacoesApi() {
   });
 }
 
-export function publicarDoacaoApi(form, termoId) {
+export function publicarDoacaoApi(form) {
   const validade = new Date(`${form.validade}T00:00:00`);
   validade.setDate(validade.getDate() + 1);
   return requisicaoApi(caminho, {
@@ -38,7 +58,6 @@ export function publicarDoacaoApi(form, termoId) {
       validade_em: validade.toISOString(),
       inicio_retirada: new Date(`${form.retiradaData}T${form.retiradaInicio}`).toISOString(),
       fim_retirada: new Date(`${form.retiradaData}T${form.retiradaFim}`).toISOString(),
-      termo_id: termoId,
       checklist: form.checklist,
     },
   });

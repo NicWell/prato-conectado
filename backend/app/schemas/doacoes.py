@@ -17,7 +17,6 @@ class ChecklistDoador(BaseModel):
     embalagem: Literal[True]
     validade: Literal[True]
     conservacao: Literal[True]
-    termo: Literal[True]
 
 
 class PublicacaoDoacao(BaseModel):
@@ -31,7 +30,6 @@ class PublicacaoDoacao(BaseModel):
     validade_em: AwareDatetime
     inicio_retirada: AwareDatetime
     fim_retirada: AwareDatetime
-    termo_id: UUID
     checklist: ChecklistDoador
 
 class ChecklistOng(BaseModel):
@@ -45,3 +43,10 @@ class ChecklistOng(BaseModel):
 
 class RecebimentoDoacao(ChecklistOng):
     voluntario_id: UUID | None = None
+
+
+class AceiteTermo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    termo_id: UUID
+    aceita_termo: Literal[True]
