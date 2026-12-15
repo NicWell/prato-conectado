@@ -18,12 +18,16 @@ A revisão da `main` em `cdd18dc` confirmou 111 testes de backend em PostgreSQL 
 
 Na branch `feat/hu05-revisao-documental`, o cadastro ganhou envio opcional de comprovantes, conferência administrativa com descarte após decisão ou vencimento e aceite eletrônico do termo em PDF, uma vez por versão e com texto adequado a doadores e ONGs. Passaram 121 testes de backend em PostgreSQL isolado com as migrations até 009 e 27 testes de frontend, além de lint e build. Os dois PDFs foram inspecionados visualmente.
 
+O PR #19 integrou esse trabalho à `main` em `f813a0a`. Em 10/12/2026, o usuário relatou resultado positivo no Microsoft Edge para as novas funcionalidades, sem detalhar os cenários.
+
+O PR #20 integrou **Meus dados** à `main` em `194533d`. A entrega incluiu edição de contato e endereço, definição da primeira senha para contas Google, troca de senha com a senha atual, aviso de privacidade e ícone de visibilidade da senha no login com ajuste de preenchimento automático. Na implementação, passaram 126 testes de backend com PostgreSQL isolado e 27 de frontend, além de lint e build. A revisão do merge confirmou os 27 testes de frontend, lint e disponibilidade das rotas no Docker local. O líder do projeto aceitou a entrega complementar **Meus dados**.
+
 ## Próximas entregas
 
-1. Homologar no navegador o aceite cadastral da HU07 e o envio opcional, reenvio, download privado, conferência e descarte após decisão ou vencimento da HU05.
+1. Detalhar os cenários já homologados e ensaiar no navegador o fluxo de doação e a tela **Meus dados** na versão atual.
 2. Registrar o aceite formal na planilha do projeto. Antes do uso real, validar juridicamente a minuta e configurar o canal oficial de privacidade exibido em **Meus dados**.
 
-A recuperação de senha pela API segue pendente.
+A redefinição de senha local esquecida por e-mail segue pendente e está fora das nove HUs registradas.
 
 ## Acesso rápido
 

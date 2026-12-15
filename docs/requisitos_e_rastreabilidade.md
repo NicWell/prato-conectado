@@ -4,7 +4,7 @@
 
 ## Estado técnico atual (sem alterar aceite acadêmico)
 
-Login por e-mail/senha, cadastro, conclusão de perfil e Google estão implementados no backend e integrados ao React. A HU01 foi testada com conta Google real e aguarda registro do aceite formal; consulte [contrato Google](integracao_google.md). HU02/HU04 têm cadastro backend e React, incluindo doador PF como extensão confirmada, mas dependem do fluxo documental e aceite. HU05 possui [painel e endpoints administrativos](painel_administrativo.md) para análise de dados, aprovação/reprovação justificada e comunicação interna; a branch da HU05 também implementa envio, reenvio, download privado, confirmação da conferência quando há anexo e descarte do arquivo ao registrar a decisão. A publicação e a reserva já usam a API e o PostgreSQL, com aceite do termo e triagem do doador. Cancelamento, retirada, recebimento com triagem da ONG e expiração automática estão integrados ao PostgreSQL. HU08 já permite que ONGs aprovadas cadastrem, editem e desativem suas necessidades, e que filtrem ofertas por categoria, quantidade mínima na mesma unidade e data mínima de validade. HU03 permite que ONGs aprovadas cadastrem e listem voluntários; no recebimento de uma retirada, podem vincular opcionalmente um voluntário ativo à reserva. Consulte [cadastro](cadastro_real.md).
+A `main` em `194533d` reúne os fluxos de autenticação, cadastro, análise administrativa, publicação, reserva, retirada, recebimento e expiração. Inclui o aceite cadastral do termo em PDF, a gestão de comprovantes opcionais, as necessidades da ONG, o vínculo opcional de voluntário e **Meus dados**. Consulte [cadastro](cadastro_real.md), [painel administrativo](painel_administrativo.md) e [contratos da API](../backend/README.md).
 
 O PR #14 foi validado pelo usuário após o merge. O teste manual da HU08 também foi confirmado na branch `feat/hu08-necessidades-ong`, antes do merge na `main`. Veja o [ponto de retomada](README.md).
 
@@ -68,15 +68,22 @@ O registro histórico da planilha indica `Aceito? = NÃO` para todas as históri
 
 Na revisão de 08/12/2026 da `main` em `cdd18dc`, passaram 111 testes de backend em PostgreSQL isolado, com migrations até 007, e 26 testes de frontend. Lint e build do frontend também passaram. O fluxo de doações do PR #14 e a HU08 já tiveram validação manual registrada em versões anteriores. Na `main` em `cd5b084`, o usuário confirmou no navegador a vinculação Google e o primeiro acesso com conclusão do perfil até o estado pendente, os cadastros de doadores, ONGs, voluntários e necessidades, a aprovação e a reprovação de ONGs e doadores, a publicação, a reserva e a retirada de doações, o recebimento com checklist com e sem voluntário e o encerramento automático por expiração.
 
-| HU | Evidência manual em `cd5b084` | Pendência ou ponto a confirmar |
-|---|---|---|
-| HU01 | Vinculação Google e primeiro acesso com conclusão do perfil até o estado pendente. | Tratamento de erros no navegador. |
-| HU02 e HU04 | Cadastro de doadores e ONGs. | Homologar o aceite cadastral e o envio opcional de comprovante. |
-| HU03 | Cadastro de voluntários e recebimento com e sem vínculo. | Registro do aceite. |
-| HU05 | Aprovação e reprovação de ONGs e doadores no painel. | Homologar envio opcional, reenvio, download privado, conferência e descarte após decisão ou vencimento. |
-| HU06 | Publicação de doações. | Confirmar se uma oferta precisa aceitar mais de um item. |
-| HU07 | Recebimento com checklist. | Homologar o aceite único por versão no cadastro de doador e ONG. Revisar a minuta e definir como registrar uma triagem inapta. |
-| HU08 | Cadastro de necessidades. | Edição, desativação e filtros têm evidência anterior a esta rodada. |
-| HU09 | Reserva, retirada e encerramento automático por expiração. | Confirmar a regra de exibição e reserva antecipadas. |
+Em 10/12/2026, o usuário relatou que as novas funcionalidades do PR #19 funcionaram no Edge. O detalhamento dos cenários desse PR segue em aberto.
+
+| HU | Entrega na `main` | Evidência manual registrada | Ponto de homologação ou decisão |
+|---|---|---|---|
+| HU01 | Conta Google, conclusão do perfil e vinculação. | Primeiro acesso e vinculação em `cd5b084`. | Conferir tratamento de erros no navegador. |
+| HU02 | Cadastro de doador empresa ou pessoa física. | Cadastro de doador em `cd5b084`. | Detalhar aceite do termo no cadastro e envio opcional de comprovante no PR #19. |
+| HU03 | Cadastro de voluntários pela ONG e vínculo opcional na coleta. | Cadastro e recebimento com e sem voluntário em `cd5b084`. | Registrar o resultado e o aceite formal. |
+| HU04 | Cadastro de ONG com situação inicial pendente. | Cadastro de ONG em `cd5b084`. | Detalhar aceite do termo no cadastro e envio opcional de comprovante no PR #19. |
+| HU05 | Aprovação, reprovação, envio opcional, reenvio, acesso administrativo e descarte dos comprovantes. | Aprovação e reprovação em `cd5b084`. Retorno geral positivo no Edge para o PR #19. | Detalhar os cenários de conferência, reenvio e descarte. |
+| HU06 | Publicação de uma oferta com um item em até três etapas. | Publicação em `cd5b084`. | Confirmar se a entrega exige mais de um item por oferta. |
+| HU07 | Aceite cadastral por versão e perfil, triagem de publicação e triagem de recebimento. | Recebimento com checklist em `cd5b084`. Retorno geral positivo no Edge para o PR #19. | Detalhar o aceite de doador e ONG, revisar a minuta antes do uso real e decidir como registrar triagem inapta. |
+| HU08 | Cadastro, edição e desativação de necessidades e filtros de ofertas. | Cadastro em `cd5b084`. Os demais cenários têm registro de validação anterior. | Consolidar os resultados no aceite formal. |
+| HU09 | Reserva, retirada, janela e encerramento automático. | Reserva, retirada e expiração em `cd5b084`. | Confirmar a regra de exibição e reserva antecipadas. |
+
+**Meus dados — Aceito: Sim.** O líder do projeto aprovou a entrega complementar integrada no PR #20, na `main` em `194533d`. O aceite abrange edição de contato e endereço, primeira senha para conta Google, troca com senha atual e aviso de privacidade. A redefinição de senha local esquecida por e-mail continua pendente e fica fora das nove HUs desta matriz.
+
+Para atualizar o backlog, use a coluna **Entrega na main** como estado técnico e a coluna **Evidência manual registrada** como origem da validação. O campo **Aceito?** deve refletir a decisão formal registrada pela equipe.
 
 Ao homologar, registrar a HU, a data, o commit, o cenário executado, o resultado e eventuais pendências. A equipe registra a decisão de aceite na planilha do projeto.
