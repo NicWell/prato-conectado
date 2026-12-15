@@ -51,11 +51,11 @@ function Senha({ temSenha, googleVinculado, onSalvar }) {
     }
   }
 
-  return <section>
+  return <section className="meus-dados__section meus-dados__senha">
     <h2>{temSenha ? 'Alterar senha' : 'Definir senha'}</h2>
     {!temSenha && googleVinculado && <p>Você pode recuperar o acesso entrando com o Google e definir sua primeira senha aqui.</p>}
     {(temSenha || googleVinculado) && <form onSubmit={salvar}>
-      <fieldset disabled={ocupado}>
+      <fieldset className="meus-dados__password-fields" disabled={ocupado}>
         {temSenha && <label className="field">Senha atual<input name="senha_atual" type="password" autoComplete="current-password" maxLength={256} required /></label>}
         <label className="field">Nova senha<input name="nova_senha" type="password" autoComplete="new-password" minLength={8} maxLength={256} required /></label>
         <label className="field">Confirme a nova senha<input name="confirmacao" type="password" autoComplete="new-password" minLength={8} maxLength={256} required /></label>
@@ -109,15 +109,20 @@ export default function MeusDados() {
     {!dados ? (erro
       ? <button className="btn btn--outline" type="button" onClick={() => { setErro(''); setConsulta(valor => valor + 1); }}>Tentar novamente</button>
       : <p role="status">Carregando dados…</p>) : <>
-      <dl>
-        <dt>Perfil</dt><dd>{PERFIS[dados.perfil]}</dd>
-        <dt>Nome cadastrado</dt><dd>{dados.nome}</dd>
-        <dt>Responsável</dt><dd>{dados.responsavel}</dd>
-        <dt>E-mail de acesso</dt><dd>{dados.email}</dd>
-        <dt>{dados.perfil === 'PESSOA_FISICA' ? 'CPF' : 'CNPJ'}</dt><dd>{dados.documento}</dd>
-        <dt>Situação</dt><dd>{SITUACOES[dados.status]}</dd>
-      </dl>
-      <section>
+      <section className="meus-dados__section" aria-labelledby="dados-cadastrais">
+        <h2 id="dados-cadastrais">Dados cadastrais</h2>
+        <dl className="meus-dados__summary">
+          {[
+            ['Perfil', PERFIS[dados.perfil]],
+            ['Nome cadastrado', dados.nome],
+            ['Responsável', dados.responsavel],
+            ['E-mail de acesso', dados.email],
+            [dados.perfil === 'PESSOA_FISICA' ? 'CPF' : 'CNPJ', dados.documento],
+          ].map(([rotulo, valor]) => <div key={rotulo}><dt>{rotulo}</dt><dd>{valor || '—'}</dd></div>)}
+          <div><dt>Situação</dt><dd><span className={`meus-dados__status meus-dados__status--${dados.status?.toLowerCase()}`}>{SITUACOES[dados.status] || dados.status}</span></dd></div>
+        </dl>
+      </section>
+      <section className="meus-dados__section">
         <h2>Contato e endereço</h2>
         <form onSubmit={salvar}>
           <fieldset disabled={ocupado} className="form-grid form-grid--three">
@@ -135,7 +140,7 @@ export default function MeusDados() {
       </section>
       <Senha temSenha={dados.tem_senha} googleVinculado={dados.google_vinculado}
         onSalvar={() => setDados(atual => ({ ...atual, tem_senha: true }))} />
-      <section>
+      <section className="meus-dados__section meus-dados__privacy">
         <h2>Privacidade</h2>
         <p>O Prato Conectado usa seus dados para gerenciar a conta, conferir o cadastro e viabilizar as doações. Se você enviar um comprovante, a administração usa o arquivo na análise e o sistema o descarta após a decisão ou o vencimento.</p>
         <p>Prato Conectado Tecnologia Ltda. é a controladora fictícia deste piloto acadêmico.</p>

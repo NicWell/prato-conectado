@@ -164,7 +164,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 @media(max-width:760px){.auth-layout{grid-template-columns:1fr}.auth-hero{min-height:360px;padding:65px 25px}.auth-hero h1{font-size:38px;margin:25px 0 12px}.hero-description{font-size:13px}.hero-decoration--bottom{height:240px;width:240px;right:-120px;bottom:-120px}.auth-right{min-height:auto;padding:75px 22px 55px}.auth-content{width:min(100%,460px)}.workspace{display:block}.sidebar{height:auto;min-height:auto;position:relative;border-right:none;border-bottom:3px solid #ffcd3c;padding:12px}.sidebar__logo{padding-bottom:10px}.sidebar__logo .logo__words strong{display:inline;color:#ffcb3c}.sidebar-nav{flex-direction:row;flex-wrap:wrap;gap:5px}.sidebar-link{font-size:12px;min-height:35px}.sidebar-bottom{margin-top:11px;flex-direction:row;align-items:center;justify-content:space-between}.sidebar-profile{max-width:50%}.sidebar-logout{width:auto;min-height:33px;padding:0 20px}.workspace-main{min-height:calc(100vh - 175px);padding:60px 16px 50px}.workspace-theme-switch{top:12px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-help{margin-top:25px}.donation-card{align-items:flex-start;flex-direction:column}.donation-card__actions{justify-content:flex-start}.form-grid--three{grid-template-columns:1fr}}
 @media(max-width:400px){.hero-brand{gap:6px}.hero-chip{font-size:9px}.logo{font-size:16px}.auth-hero h1{font-size:35px;letter-spacing:-1.8px}.kpi{padding:13px}.kpi strong{font-size:27px}.kpi span{font-size:11px}.sidebar-link{font-size:11px;padding:9px}.action-row .btn{width:100%}}
 
-/* HU02 UX: only the form pane scrolls. The left branding panel stays fixed. */
+/* Only the form pane scrolls. The left branding panel stays fixed. */
 .auth-layout {
   position: relative;
   height: 100vh;
@@ -254,9 +254,51 @@ button:disabled{cursor:not-allowed;opacity:.55}
 /* Integração do cadastro real: endereço detalhado e botão oficial Google */
 .auth-form-row{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
 .auth-form-row .field{min-width:0}
-.google-auth-control{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:46px}
-.google-button-container{width:100%;display:flex;justify-content:center;min-height:42px}
-.google-button-container iframe{max-width:100%}
+.google-auth-control{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:44px;width:min(100%,404px);margin-inline:auto}
+.google-button-container{width:100%;min-width:0;display:flex;justify-content:center;align-items:center;min-height:44px;padding:0 2px}
+.google-link-content{width:min(100%,404px);margin-inline:auto}
+.google-link-content > .btn{margin-top:18px}
+.google-link-content .auth-form{gap:16px}
+.google-link-content input:-webkit-autofill{box-shadow:inset 0 0 0 1000px var(--input);-webkit-text-fill-color:var(--text);caret-color:var(--text)}
 .pending-page .btn{margin:8px 0}
 .auth-form--register{padding-bottom:14px}
 @media(max-width:460px){.auth-form-row{grid-template-columns:1fr}}
+
+/* Shared workspace actions: no floating refresh button above page headings. */
+.workspace-heading--with-action{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;max-width:850px}
+.workspace-heading__text{min-width:0}
+.workspace-heading__action{flex-shrink:0}
+.btn--refresh{min-height:43px}
+.action-row,.toolbar{align-items:center}
+.sidebar-data{display:flex;align-items:center;justify-content:center;gap:7px}
+.sidebar-data--active,.sidebar-data--active:hover{background:var(--yellow);border-color:var(--yellow);color:#251c10}
+.sidebar-data span{font-size:15px;line-height:1}
+/* Shared reservation controls: same size for pickup and receipt. */
+.donation-card__actions:has(.reservation-action){align-items:flex-start;max-width:100%}
+.donation-card__actions:has(.reservation-action) > .status-tag{margin-top:6px}
+.reservation-action{width:216px;max-width:100%;min-width:0}
+.pickup-action{display:grid;gap:10px;justify-items:stretch}
+.reservation-action > .btn{width:100%;min-height:36px;white-space:normal}
+.pickup-action .field-hint{margin:0;text-align:center;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.receipt-action > summary{display:flex;list-style:none;cursor:pointer}
+.receipt-action > summary::-webkit-details-marker{display:none}
+.receipt-action > summary::marker{content:''}
+.receipt-form{margin-top:15px;padding:12px;border:1px solid var(--stroke);border-radius:12px;background:var(--panel-2)}
+.receipt-form fieldset{display:grid;gap:12px;border:0;padding:0;margin:0;min-width:0}
+.receipt-form legend{padding:0;margin-bottom:12px;font-size:12px;font-weight:800;color:var(--text)}
+.receipt-form .checklist-item{align-items:flex-start;line-height:1.5;overflow-wrap:anywhere}
+.receipt-form .checklist-item input{flex-shrink:0;margin:2px 0 0}
+.receipt-form .field{font-size:12px;line-height:1.5}
+.receipt-form .btn{width:100%;white-space:normal}
+/* Forms followed by lists (needs and volunteers) share spacing and width. */
+.wizard-card:has(.necessidade-campos){max-width:850px}
+.wizard-card + .donations-list,.wizard-card + .empty-state,.wizard-card + p{margin-top:20px}
+@media(max-width:1050px){
+  .donation-card:has(.reservation-action){flex-wrap:wrap}
+  .donation-card:has(.reservation-action) .donation-card__actions{justify-content:flex-start}
+}
+@media(max-width:760px){
+  .sidebar-bottom{flex-wrap:wrap;justify-content:flex-start;gap:9px}
+  .workspace-heading__action{max-width:100%}
+  .reservation-action{width:min(216px,100%)}
+}

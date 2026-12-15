@@ -29,6 +29,9 @@ export default function GoogleIdentityButton({ onCredential, vincular = false, d
     if (!GOOGLE_CLIENT_ID || disabled) return;
     let ativo = true;
     let timeout;
+    let observer;
+    let validando = false;
+    const container = divRef.current;
     (async () => {
       try {
         const desafio = await desafioGoogleApi(vincular);
@@ -42,7 +45,9 @@ export default function GoogleIdentityButton({ onCredential, vincular = false, d
           nonce: desafio.nonce,
           auto_select: false,
           callback: async (resposta) => {
-            if (!ativo || !resposta?.credential) return;
+            if (!ativo || validando || !resposta?.credential) return;
+            validando = true;
+            observer?.disconnect();
             clearTimeout(timeout);
             setEstado('Validando conta Google...');
             try { await callbackRef.current(desafio.desafio_id, resposta.credential); }
@@ -50,10 +55,25 @@ export default function GoogleIdentityButton({ onCredential, vincular = false, d
             finally { if (ativo) renovar(); }
           },
         });
-        window.google.accounts.id.renderButton(divRef.current, {
-          theme: 'outline', size: 'large', text: vincular ? 'continue_with' : 'signin_with',
-          shape: 'pill', width: Math.min(340, divRef.current.clientWidth || 340),
-        });
+        // GIS supports a maximum width of 400px. Measure the real available
+        // space and redraw on resize without issuing another challenge.
+        let larguraAnterior = 0;
+        const renderizar = () => {
+          if (!ativo || validando || !container) return;
+          const largura = Math.min(400, Math.floor(container.clientWidth - 4));
+          if (largura <= 0 || largura === larguraAnterior) return;
+          larguraAnterior = largura;
+          container.replaceChildren();
+          window.google.accounts.id.renderButton(container, {
+            type: 'standard', theme: 'outline', size: 'large',
+            text: vincular ? 'continue_with' : 'signin_with',
+            shape: 'rectangular', logo_alignment: 'left', locale: 'pt-BR',
+            width: String(largura),
+          });
+        };
+        renderizar();
+        observer = new ResizeObserver(renderizar);
+        observer.observe(container);
         setEstado('');
         // O desafio dura 300 segundos no servidor: renovar com margem de segurança.
         timeout = setTimeout(renovar, 270000);
@@ -61,7 +81,7 @@ export default function GoogleIdentityButton({ onCredential, vincular = false, d
         if (ativo) { setEstado(''); setErro(e.message); }
       }
     })();
-    return () => { ativo = false; clearTimeout(timeout); };
+    return () => { ativo = false; clearTimeout(timeout); observer?.disconnect(); container?.replaceChildren(); };
   }, [disabled, vincular, versao, renovar]);
   if (!GOOGLE_CLIENT_ID) return <p className="field-hint">Acesso Google indisponível: configure VITE_GOOGLE_CLIENT_ID no frontend e GOOGLE_CLIENT_ID no backend.</p>;
   return <div className="google-auth-control">

@@ -170,6 +170,7 @@ export function RejectedScreen({ usuario, theme, toggleTheme, onLogout, onRefres
 export function GoogleLinkScreen({ usuario, theme, toggleTheme, navigate, onVincular }) {
   const [senha, setSenha] = useState(''); const [erro, setErro] = useState('');
   return <AuthShell theme={theme} toggleTheme={toggleTheme} tipo="LOGIN">
+    <div className="google-link-content">
     <p className="eyebrow">SEGURANÇA DA CONTA</p><h2 className="auth-title">Vincular conta Google</h2>
     <p className="auth-subtitle">Sua conta <strong>{usuario.email}</strong> continuará aceitando senha. Selecione exatamente esse e-mail no Google e confirme sua senha local.</p>
     {usuario.google_vinculado ? <p className="alert alert--success">Sua conta Google já está vinculada.</p> : <>
@@ -180,6 +181,7 @@ export function GoogleLinkScreen({ usuario, theme, toggleTheme, navigate, onVinc
       </div>
     </>}
     <button className="btn btn--outline btn--wide" type="button" onClick={() => navigate('/app/inicio')}>Voltar</button>
+    </div>
   </AuthShell>;
 }
 export function ResetScreen({ theme, toggleTheme, navigate, onGoogleLogin }) {

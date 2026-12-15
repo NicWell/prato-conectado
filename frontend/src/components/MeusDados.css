@@ -1,26 +1,56 @@
+/* Shared by approved, pending and rejected donor/NGO profiles. */
 .meus-dados {
   display: grid;
-  gap: 1.25rem;
+  gap: 20px;
+  min-width: 0;
+  padding-bottom: 12px;
 }
-
-.meus-dados dl {
+.meus-dados h1 { margin: 0 0 3px; font-size: clamp(24px, 2.4vw, 29px); line-height: 1.24; }
+.meus-dados__section {
   display: grid;
-  grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
-  gap: .5rem 1rem;
-  overflow-wrap: anywhere;
+  gap: 18px;
+  padding: clamp(16px, 2vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: 20px;
+  min-width: 0;
 }
-
-.meus-dados dt {
-  font-weight: 700;
-}
-
-.meus-dados dd {
+.meus-dados__section h2 { margin: 0; font-size: 18px; line-height: 1.35; }
+.meus-dados__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
   margin: 0;
 }
-
-.meus-dados fieldset {
-  border: 0;
+.meus-dados__summary > div {
   min-width: 0;
-  margin: 0 0 1rem;
-  padding: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--stroke);
+  background: var(--panel-2);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.meus-dados dt { font-weight: 700; color: var(--sub); font-size: 12px; margin-bottom: 7px; }
+.meus-dados dd { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 600; }
+.meus-dados__status { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; background: var(--input); border: 1px solid var(--stroke); }
+.meus-dados__status--aprovada { color: #1b6230; background: #c7ebca; border-color: transparent; }
+.meus-dados__status--pendente { color: #664800; background: #ffe4a0; border-color: transparent; }
+.meus-dados__status--reprovada { color: #90352c; background: #f8d9d5; border-color: transparent; }
+.meus-dados form { display: grid; gap: 20px; }
+.meus-dados fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
+.meus-dados .field { gap: 8px; font-size: 13px; font-weight: 600; }
+.meus-dados .form-grid { gap: 17px 16px; }
+.meus-dados__password-fields { display: grid; gap: 18px; width: min(100%, 520px); }
+.meus-dados form .btn { justify-self: start; }
+.meus-dados__password-fields .btn { margin-top: 3px; }
+.meus-dados__section p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--sub); }
+.meus-dados__section .alert { margin: 0; }
+.meus-dados__section .alert--error { color: var(--red-light); }
+.meus-dados__section .alert--success { color: #28723d; }
+.meus-dados__privacy { gap: 12px; }
+.meus-dados__privacy a { color: var(--red-light); font-weight: 700; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.auth-content .meus-dados .form-grid--three { grid-template-columns: 1fr; }
+@media (max-width: 760px) {
+  .meus-dados__section { border-radius: 16px; }
+  .meus-dados form .btn { width: 100%; }
 }

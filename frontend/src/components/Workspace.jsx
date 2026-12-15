@@ -20,10 +20,19 @@ function Etiqueta({ status }) {
   const map = { DISPONIVEL: 'Disponível', RESERVADA: 'Reservada', RETIRADA: 'Retirada', ENTREGUE: 'Entregue', CANCELADA: 'Cancelada', ENCERRADA: 'Encerrada' };
   return <span className={`status-tag status-tag--${status.toLowerCase()}`}>{map[status] || status}</span>;
 }
-function Intro({ name, subtitle, children }) {
-  return <header className="workspace-heading">
-    <p className="eyebrow">{subtitle}</p><h1>{name}</h1><span className="gold-rule" />{children && <p className="workspace-description">{children}</p>}
+function Intro({ name, subtitle, children, acao }) {
+  return <header className={`workspace-heading${acao ? ' workspace-heading--with-action' : ''}`}>
+    <div className="workspace-heading__text">
+      <p className="eyebrow">{subtitle}</p><h1>{name}</h1><span className="gold-rule" />{children && <p className="workspace-description">{children}</p>}
+    </div>
+    {acao && <div className="workspace-heading__action">{acao}</div>}
   </header>;
+}
+function AtualizarOfertas({ recarregar, desabilitado, rotulo = 'Atualizar ofertas' }) {
+  return <button type="button" className="btn btn--outline btn--refresh" disabled={desabilitado} onClick={recarregar}>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 8a7 7 0 0 1 11.6-2.5L20 12M4 12l2.9 6.5A7 7 0 0 0 18.5 16"/></svg>
+    {rotulo}
+  </button>;
 }
 function CartaoDoacao({ doacao, children }) {
   return <article className="donation-card">
@@ -39,7 +48,7 @@ function CartaoDoacao({ doacao, children }) {
 function Kpi({ numero, titulo }) {
   return <div className="kpi"><strong>{numero}</strong><span>{titulo}</span></div>;
 }
-function DashboardDoador({ usuario, doacoes, navigate }) {
+function DashboardDoador({ usuario, doacoes, navigate, acaoAtualizar }) {
   const minhas = doacoes.filter(d => d.doadorId === usuario.id);
   return <>
     <Intro subtitle="DOADOR" name={`Olá, ${usuario.responsavel}`}>Resumo das suas doações</Intro>
@@ -52,20 +61,22 @@ function DashboardDoador({ usuario, doacoes, navigate }) {
     <div className="action-row">
       <button className="btn btn--red" onClick={() => navigate('/app/nova-doacao')}>Nova doação</button>
       <button className="btn btn--outline" onClick={() => navigate('/app/doacoes')}>Minhas doações</button>
+      {acaoAtualizar}
     </div>
     <div className="dashboard-help"><h3>Faça a diferença com seus alimentos</h3><p>Publique uma doação, informe a janela de retirada e aguarde uma ONG reservar. Você pode acompanhar cada etapa em “Minhas doações”.</p></div>
   </>;
 }
-function MinhasDoacoes({ usuario, doacoes, navigate, atualizar, processando }) {
+function MinhasDoacoes({ usuario, doacoes, navigate, atualizar, processando, acaoAtualizar }) {
   const minhas = doacoes.filter(d => d.doadorId === usuario.id);
   const [filtro, setFiltro] = useState('TODAS');
   const filtradas = filtro === 'TODAS' ? minhas : minhas.filter(d => d.status === filtro);
   return <>
-    <Intro subtitle="DOADOR" name="Minhas doações">HU06–HU09 · Acompanhe as ofertas e os recebimentos</Intro>
+    <Intro subtitle="DOADOR" name="Minhas doações">Acompanhe as ofertas e os recebimentos</Intro>
     <div className="toolbar"><button className="btn btn--red" onClick={() => navigate('/app/nova-doacao')}>Nova doação</button>
       <select aria-label="Filtrar por status" className="toolbar-select" value={filtro} onChange={e => setFiltro(e.target.value)}>
         <option value="TODAS">Todos os status</option>{['DISPONIVEL', 'RESERVADA', 'RETIRADA', 'ENTREGUE', 'CANCELADA', 'ENCERRADA'].map(s => <option value={s} key={s}>{s}</option>)}
       </select>
+      {acaoAtualizar}
     </div>
     {filtradas.length ? <div className="donations-list">{filtradas.map(d => <CartaoDoacao doacao={d} key={d.id}>
       {d.status === 'DISPONIVEL' && <button className="btn btn--outline btn--small" disabled={processando} onClick={() => {
@@ -105,7 +116,7 @@ function DoacaoWizard({ publicar, navigate, catalogo }) {
     }
   }
   return <>
-    <Intro subtitle="DOADOR" name="Nova doação">HU06 · HU07 · Passo {passo} de 3</Intro>
+    <Intro subtitle="DOADOR" name="Nova doação">Passo {passo} de 3</Intro>
     <div className="step-progress" aria-label={`Etapa ${passo} de 3`}>{[1,2,3].map(x => <span key={x} className={x <= passo ? 'step-progress--on' : ''} />)}</div>
     <form onSubmit={proximo} noValidate>
       <div className="wizard-card">
@@ -134,7 +145,7 @@ function DoacaoWizard({ publicar, navigate, catalogo }) {
     </form>
   </>;
 }
-function DashboardOng({ usuario, doacoes, navigate }) {
+function DashboardOng({ usuario, doacoes, navigate, acaoAtualizar }) {
   const minhas = doacoes.filter(d => d.ongId === usuario.id);
   return <>
     <Intro subtitle="ONG" name={`Olá, ${usuario.responsavel}`}>Visão geral das oportunidades de recebimento</Intro>
@@ -144,11 +155,11 @@ function DashboardOng({ usuario, doacoes, navigate }) {
       <Kpi numero={minhas.filter(d => d.status === 'RETIRADA').length} titulo="Retiradas" />
       <Kpi numero={minhas.filter(d => d.status === 'ENTREGUE').length} titulo="Entregues" />
     </div>
-    <div className="action-row"><button className="btn btn--red" onClick={() => navigate('/app/oportunidades')}>Ver doações disponíveis</button><button className="btn btn--outline" onClick={() => navigate('/app/reservas')}>Minhas reservas</button></div>
+    <div className="action-row"><button className="btn btn--red" onClick={() => navigate('/app/oportunidades')}>Ver doações disponíveis</button><button className="btn btn--outline" onClick={() => navigate('/app/reservas')}>Minhas reservas</button>{acaoAtualizar}</div>
     <div className="dashboard-help"><h3>Conectando quem doa a quem precisa</h3><p>Consulte ofertas de alimentos, reserve uma doação e acompanhe suas reservas.</p></div>
   </>;
 }
-function Oportunidades({ doacoes, atualizar, processando }) {
+function Oportunidades({ doacoes, atualizar, processando, acaoAtualizar }) {
   const [busca, setBusca] = useState('');
   const [categoria, setCategoria] = useState('');
   const [quantidade, setQuantidade] = useState('');
@@ -157,7 +168,7 @@ function Oportunidades({ doacoes, atualizar, processando }) {
   const disponiveis = doacoes.filter(d => d.status === 'DISPONIVEL');
   const categorias = [...new Set(disponiveis.map(d => d.categoria))].sort();
   const ofertas = filtrarOfertas(disponiveis, { categoria, quantidade, unidade, validade, busca });
-  return <><Intro subtitle="ONG" name="Doações disponíveis">Encontre alimentos para sua organização</Intro>
+  return <><Intro subtitle="ONG" name="Doações disponíveis" acao={acaoAtualizar}>Encontre alimentos para sua organização</Intro>
     <div className="form-grid form-grid--three">
       <label className="field">Buscar alimentos<input placeholder="Alimento ou doador" value={busca} onChange={e => setBusca(e.target.value)} /></label>
       <label className="field">Categoria<select value={categoria} onChange={e => setCategoria(e.target.value)}><option value="">Todas as categorias</option>{categorias.map(x => <option key={x}>{x}</option>)}</select></label>
@@ -181,9 +192,9 @@ function FormularioRecebimento({ id, retirada, atualizar, processando, voluntari
     if (voluntario) checklist.voluntario_id = voluntario;
     atualizar(id, 'RECEBER', checklist);
   }
-  return <details>
-    <summary>Confirmar recebimento</summary>
-    <form onSubmit={confirmar}>
+  return <details className="reservation-action receipt-action">
+    <summary className="btn btn--red btn--small">Confirmar recebimento</summary>
+    <form className="receipt-form" onSubmit={confirmar}>
       <fieldset disabled={processando}>
         <legend>Checklist de recebimento</legend>
         {checks.map(([chave, texto]) => <label key={chave} className="checklist-item">
@@ -203,7 +214,7 @@ function FormularioRecebimento({ id, retirada, atualizar, processando, voluntari
 }
 function ConfirmarRetirada({ doacao, agora, atualizar, processando }) {
   const janela = situacaoJanelaRetirada(doacao, agora);
-  return <div>
+  return <div className="reservation-action pickup-action">
     <button type="button" className="btn btn--red btn--small" disabled={processando || janela !== 'aberta'}
       onClick={() => atualizar(doacao.id, 'RETIRAR')}>Confirmar retirada</button>
     {janela === 'aguardando' && <p className="field-hint">Disponível em {formatarData(doacao.retiradaData)} às {doacao.retiradaInicio}.</p>}
@@ -212,7 +223,7 @@ function ConfirmarRetirada({ doacao, agora, atualizar, processando }) {
   </div>;
 }
 
-function ReservasOng({ usuario, doacoes, atualizar, navigate, processando }) {
+function ReservasOng({ usuario, doacoes, atualizar, navigate, processando, acaoAtualizar }) {
   const minhas = doacoes.filter(d => d.ongId === usuario.id);
   const temColeta = minhas.some(doacao => doacao.status === 'RETIRADA' && doacao.entrega === 'RETIRADA');
   const temRetiradaPendente = minhas.some(doacao => doacao.status === 'RESERVADA' && doacao.entrega === 'RETIRADA');
@@ -237,7 +248,7 @@ function ReservasOng({ usuario, doacoes, atualizar, navigate, processando }) {
       .catch(erro => { if (ativo) setErroVoluntarios(erro.message); });
     return () => { ativo = false; };
   }, [temColeta]);
-  return <><Intro subtitle="ONG" name="Minhas reservas">Consulte as doações reservadas pela sua organização</Intro>
+  return <><Intro subtitle="ONG" name="Minhas reservas" acao={acaoAtualizar}>Consulte as doações reservadas pela sua organização</Intro>
     {minhas.length ? <div className="donations-list">{minhas.map(d => <CartaoDoacao key={d.id} doacao={d}>
       {d.status === 'RESERVADA' && d.entrega === 'RETIRADA' &&
         <ConfirmarRetirada doacao={d} agora={agora} atualizar={atualizar} processando={processando} />}
@@ -248,6 +259,8 @@ function ReservasOng({ usuario, doacoes, atualizar, navigate, processando }) {
 }
 export default function Workspace({ usuario, tema, alternarTema, rota, navegar, sair, doacoes, necessidades, voluntarios, cadastrarVoluntario, salvarNecessidade, desativarNecessidade, publicar, atualizar, vincularGoogle, catalogo, processando, carregando, erro, recarregar }) {
   const ong = usuario.tipo === 'ONG';
+  const acaoAtualizar = <AtualizarOfertas recarregar={recarregar} desabilitado={carregando || processando}
+    rotulo={ong && rota === '/app/reservas' ? 'Atualizar reservas' : 'Atualizar ofertas'} />;
   const links = ong ? [['/app/inicio', 'Início'], ['/app/oportunidades', 'Doações disponíveis'], ['/app/reservas', 'Minhas reservas'], ['/app/necessidades', 'Necessidades'], ['/app/voluntarios', 'Voluntários']] : [['/app/inicio', 'Início'], ['/app/doacoes', 'Minhas doações'], ['/app/nova-doacao', 'Nova doação']];
   return <WorkspaceLayout
     tema={tema} alternarTema={alternarTema} sair={sair}
@@ -256,14 +269,13 @@ export default function Workspace({ usuario, tema, alternarTema, rota, navegar, 
     menu={links.map(([path, label]) => <button key={path} type="button" className={`sidebar-link ${rota === path ? 'sidebar-link--active' : ''}`} onClick={() => navegar(path)}>{label}</button>)}
     acoes={<>
       <button type="button" aria-current={rota === '/app/meus-dados' ? 'page' : undefined}
-        className={`sidebar-link ${rota === '/app/meus-dados' ? 'sidebar-link--active' : ''}`}
-        onClick={() => navegar('/app/meus-dados')}><span aria-hidden="true">⚙ </span>Meus dados</button>
+        className={`sidebar-logout sidebar-data ${rota === '/app/meus-dados' ? 'sidebar-data--active' : ''}`}
+        onClick={() => navegar('/app/meus-dados')}><span aria-hidden="true">⚙</span> Meus dados</button>
       {vincularGoogle && <button type="button" className="sidebar-logout" onClick={vincularGoogle}>Vincular Google</button>}
     </>}
   >
       {rota === '/app/meus-dados' ? <MeusDados /> : <>
         {erro && <p className="alert alert--error" role="alert">{erro}</p>}
-        {!['/app/nova-doacao', '/app/necessidades', '/app/voluntarios'].includes(rota) && <button type="button" className="btn btn--outline btn--small" disabled={carregando || processando} onClick={recarregar}>Atualizar ofertas</button>}
         {carregando ? <p role="status">Carregando…</p> : ong ? (
           rota === '/app/voluntarios' ? (voluntarios
             ? <VoluntariosOng voluntarios={voluntarios} cadastrar={cadastrarVoluntario} />
@@ -271,13 +283,13 @@ export default function Workspace({ usuario, tema, alternarTema, rota, navegar, 
           rota === '/app/necessidades' ? (necessidades
             ? <NecessidadesOng dados={necessidades} salvar={salvarNecessidade} desativar={desativarNecessidade} />
             : <button type="button" className="btn btn--outline" onClick={recarregar}>Tentar novamente</button>) :
-          rota === '/app/oportunidades' ? <Oportunidades doacoes={doacoes} atualizar={atualizar} processando={processando} /> :
-          rota === '/app/reservas' ? <ReservasOng usuario={usuario} doacoes={doacoes} atualizar={atualizar} navigate={navegar} processando={processando} /> :
-          <DashboardOng usuario={usuario} doacoes={doacoes} navigate={navegar} />
+          rota === '/app/oportunidades' ? <Oportunidades acaoAtualizar={acaoAtualizar} doacoes={doacoes} atualizar={atualizar} processando={processando} /> :
+          rota === '/app/reservas' ? <ReservasOng acaoAtualizar={acaoAtualizar} usuario={usuario} doacoes={doacoes} atualizar={atualizar} navigate={navegar} processando={processando} /> :
+          <DashboardOng acaoAtualizar={acaoAtualizar} usuario={usuario} doacoes={doacoes} navigate={navegar} />
         ) : (
-          rota === '/app/doacoes' ? <MinhasDoacoes usuario={usuario} doacoes={doacoes} atualizar={atualizar} navigate={navegar} processando={processando} /> :
+          rota === '/app/doacoes' ? <MinhasDoacoes acaoAtualizar={acaoAtualizar} usuario={usuario} doacoes={doacoes} atualizar={atualizar} navigate={navegar} processando={processando} /> :
           rota === '/app/nova-doacao' ? (!catalogo ? <button type="button" className="btn btn--outline" onClick={recarregar}>Carregar formulário</button> : <DoacaoWizard key={usuario.id} publicar={publicar} navigate={navegar} catalogo={catalogo} />) :
-          <DashboardDoador usuario={usuario} doacoes={doacoes} navigate={navegar} />
+          <DashboardDoador acaoAtualizar={acaoAtualizar} usuario={usuario} doacoes={doacoes} navigate={navegar} />
         )}
       </>}
   </WorkspaceLayout>;
