@@ -48,7 +48,7 @@ Comprovantes de cadastros pendentes ficam indisponíveis ao fim do terceiro dia 
 
 ### HU06 — Ofertas de alimentos
 
-`itens_doacao` contém tipo, quantidade e validade. `doacoes` define a janela para a oferta e permite várias linhas de alimento. Estado `RASCUNHO` é proposta para suportar triagem e termo antes de ir para `DISPONIVEL`. Tempo de até três passos é requisito de interface, não uma propriedade de tabela.
+`itens_doacao` contém tipo, quantidade e validade. `doacoes` define a janela para a oferta. O modelo comporta várias linhas, e a entrega aprovada pelo líder publica um item por oferta em até três passos. A publicação válida cria a oferta em `DISPONIVEL`.
 
 ### HU07 — Termo e triagens
 
@@ -61,6 +61,8 @@ O termo em PDF tem versão e conteúdo adequado ao perfil de doador ou ONG. `ace
 ### HU09 — Janelas e expiração
 
 `doacoes.inicio_retirada` e `fim_retirada` determinam o agendamento. Transição automática para `ENCERRADA` demanda uma tarefa periódica no backend. `historico_doacao` registra o fato e horário. `TIMESTAMPTZ` evita ambiguidade no armazenamento temporal.
+
+O líder aprovou a exibição e a reserva antes da abertura da janela. A confirmação de retirada exige que o horário atual seja igual ou posterior ao início e anterior ao fim. A tela informa quando a confirmação ficará disponível.
 
 ## Acompanhamento do aceite
 
@@ -77,10 +79,10 @@ Em 10/12/2026, o usuário relatou que as novas funcionalidades do PR #19 funcion
 | HU03 | Cadastro de voluntários pela ONG e vínculo opcional na coleta. | Cadastro e recebimento com e sem voluntário em `cd5b084`. | Registrar o resultado e o aceite formal. |
 | HU04 | Cadastro de ONG com situação inicial pendente. | Cadastro de ONG em `cd5b084`. | Detalhar aceite do termo no cadastro e envio opcional de comprovante no PR #19. |
 | HU05 | Aprovação, reprovação, envio opcional, reenvio, acesso administrativo e descarte dos comprovantes. | Aprovação e reprovação em `cd5b084`. Retorno geral positivo no Edge para o PR #19. | Detalhar os cenários de conferência, reenvio e descarte. |
-| HU06 | Publicação de uma oferta com um item em até três etapas. | Publicação em `cd5b084`. | Confirmar se a entrega exige mais de um item por oferta. |
-| HU07 | Aceite cadastral por versão e perfil, triagem de publicação e triagem de recebimento. | Recebimento com checklist em `cd5b084`. Retorno geral positivo no Edge para o PR #19. | Detalhar o aceite de doador e ONG, revisar a minuta antes do uso real e decidir como registrar triagem inapta. |
+| HU06 | Publicação de uma oferta com um item em até três etapas. | Publicação em `cd5b084`. | Um item por oferta aprovado para esta entrega. Múltiplos itens ficam para uma evolução. |
+| HU07 | Aceite cadastral por versão e perfil, triagem de publicação e triagem de recebimento. | Recebimento com checklist em `cd5b084`. Retorno geral positivo no Edge para o PR #19. | Checklist positivo obrigatório aprovado. Registro de recusa com motivo fica para uma evolução. Detalhar o aceite de doador e ONG e revisar a minuta antes do uso real. |
 | HU08 | Cadastro, edição e desativação de necessidades e filtros de ofertas. | Cadastro em `cd5b084`. Os demais cenários têm registro de validação anterior. | Consolidar os resultados no aceite formal. |
-| HU09 | Reserva, retirada, janela e encerramento automático. | Reserva, retirada e expiração em `cd5b084`. | Confirmar a regra de exibição e reserva antecipadas. |
+| HU09 | Reserva, retirada, janela e encerramento automático. | Reserva, retirada e expiração em `cd5b084`. | Reserva antecipada aprovada. Homologar no navegador o botão de confirmação antes, durante e após a janela. |
 
 **Meus dados — Aceito: Sim.** O líder do projeto aprovou a entrega complementar integrada no PR #20, na `main` em `194533d`. O aceite abrange edição de contato e endereço, primeira senha para conta Google, troca com senha atual e aviso de privacidade. A redefinição de senha local esquecida por e-mail continua pendente e fica fora das nove HUs desta matriz.
 

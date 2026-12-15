@@ -4,7 +4,7 @@ import VoluntariosOng from './VoluntariosOng.jsx';
 import { listarVoluntarios } from '../services/voluntarios.js';
 import WorkspaceLayout from './WorkspaceLayout.jsx';
 import MeusDados from './MeusDados.jsx';
-import { dataLocal, dataMaisDias, filtrarOfertas, formatarData, UNIDADES_ALIMENTO, validarDoacao } from '../utils/formularios.js';
+import { dataLocal, dataMaisDias, filtrarOfertas, formatarData, situacaoJanelaRetirada, UNIDADES_ALIMENTO, validarDoacao } from '../utils/formularios.js';
 
 const CHECKS = [
   ['temperatura', 'Alimento em temperatura segura'],
@@ -201,11 +201,34 @@ function FormularioRecebimento({ id, retirada, atualizar, processando, voluntari
     </form>
   </details>;
 }
+function ConfirmarRetirada({ doacao, agora, atualizar, processando }) {
+  const janela = situacaoJanelaRetirada(doacao, agora);
+  return <div>
+    <button type="button" className="btn btn--red btn--small" disabled={processando || janela !== 'aberta'}
+      onClick={() => atualizar(doacao.id, 'RETIRAR')}>Confirmar retirada</button>
+    {janela === 'aguardando' && <p className="field-hint">Disponível em {formatarData(doacao.retiradaData)} às {doacao.retiradaInicio}.</p>}
+    {janela === 'encerrada' && <p className="field-hint">A janela de retirada terminou.</p>}
+    {janela === 'indisponivel' && <p className="field-hint">Horário de retirada indisponível.</p>}
+  </div>;
+}
+
 function ReservasOng({ usuario, doacoes, atualizar, navigate, processando }) {
   const minhas = doacoes.filter(d => d.ongId === usuario.id);
   const temColeta = minhas.some(doacao => doacao.status === 'RETIRADA' && doacao.entrega === 'RETIRADA');
+  const temRetiradaPendente = minhas.some(doacao => doacao.status === 'RESERVADA' && doacao.entrega === 'RETIRADA');
+  const [agora, setAgora] = useState(Date.now);
   const [voluntarios, setVoluntarios] = useState(null);
   const [erroVoluntarios, setErroVoluntarios] = useState('');
+  useEffect(() => {
+    if (!temRetiradaPendente) return;
+    const atualizarHora = () => setAgora(Date.now());
+    const intervalo = window.setInterval(atualizarHora, 1000);
+    document.addEventListener('visibilitychange', atualizarHora);
+    return () => {
+      window.clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', atualizarHora);
+    };
+  }, [temRetiradaPendente]);
   useEffect(() => {
     if (!temColeta) return;
     let ativo = true;
@@ -217,7 +240,7 @@ function ReservasOng({ usuario, doacoes, atualizar, navigate, processando }) {
   return <><Intro subtitle="ONG" name="Minhas reservas">Consulte as doações reservadas pela sua organização</Intro>
     {minhas.length ? <div className="donations-list">{minhas.map(d => <CartaoDoacao key={d.id} doacao={d}>
       {d.status === 'RESERVADA' && d.entrega === 'RETIRADA' &&
-        <button className="btn btn--red btn--small" disabled={processando} onClick={() => atualizar(d.id, 'RETIRAR')}>Confirmar retirada</button>}
+        <ConfirmarRetirada doacao={d} agora={agora} atualizar={atualizar} processando={processando} />}
       {(d.status === 'RETIRADA' || (d.status === 'RESERVADA' && d.entrega === 'ENTREGA')) &&
         <FormularioRecebimento id={d.id} retirada={d.entrega === 'RETIRADA'} voluntarios={voluntarios} erroVoluntarios={erroVoluntarios} atualizar={atualizar} processando={processando} />}
     </CartaoDoacao>)}</div> : <div className="empty-state"><h3>Você ainda não reservou doações</h3><p>Acesse as oportunidades e escolha uma oferta disponível.</p><button className="btn btn--red" onClick={() => navigate('/app/oportunidades')}>Ver oportunidades</button></div>}

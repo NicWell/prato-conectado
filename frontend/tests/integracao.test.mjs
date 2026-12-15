@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cnpjValido, cpfValido, filtrarOfertas, validarDoacao, dataMaisDias } from '../src/utils/formularios.js';
+import { cnpjValido, cpfValido, filtrarOfertas, situacaoJanelaRetirada, validarDoacao, dataMaisDias } from '../src/utils/formularios.js';
 import { CAMPOS_VOLUNTARIO, validarVoluntario } from '../src/utils/voluntarios.js';
 import { validarFormularioCadastro, FORM_INICIAL } from '../src/utils/cadastro.js';
 import { montarCadastro, montarPerfil, interpretarErro } from '../src/services/auth.js';
@@ -12,6 +12,16 @@ const base = {
   uf: 'AL', cep: '57300-000', responsavel: 'Maria Lima', email: 'Maria@teste.com',
   senha: 'Teste@123', confirmacao: 'Teste@123',
 };
+test('a confirmação de retirada abre no início da janela e encerra no limite final', () => {
+  const doacao = { inicio_retirada: '2026-12-15T10:00:00-03:00', fim_retirada: '2026-12-15T11:00:00-03:00' };
+  const inicio = Date.parse(doacao.inicio_retirada);
+  const fim = Date.parse(doacao.fim_retirada);
+  assert.equal(situacaoJanelaRetirada(doacao, inicio - 1), 'aguardando');
+  assert.equal(situacaoJanelaRetirada(doacao, inicio), 'aberta');
+  assert.equal(situacaoJanelaRetirada(doacao, fim - 1), 'aberta');
+  assert.equal(situacaoJanelaRetirada(doacao, fim), 'encerrada');
+  assert.equal(situacaoJanelaRetirada({}, inicio), 'indisponivel');
+});
 test('cadastro de empresa gera payload permitido sem campos extras', () => {
   assert.deepEqual(validarFormularioCadastro(base), {});
   const payload = montarCadastro(base);
