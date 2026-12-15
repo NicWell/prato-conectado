@@ -40,9 +40,9 @@ Login deve usar conta Google e validar `sub` (identificador da conta) e e-mail. 
 
 O envio de comprovante cadastral é opcional e serve exclusivamente para verificar as informações declaradas. O doador pessoa física pode enviar o comprovante do próprio CPF. A pessoa jurídica pode enviar o comprovante de situação cadastral do CNPJ. Os dois perfis podem enviar em PDF ou foto. A empresa operadora da plataforma é a controladora dos dados pessoais. Consulte os [requisitos documentais por perfil](painel_administrativo.md#documentos-da-hu05).
 
-Após reprovação, o responsável pode reenviar o comprovante pelo aplicativo. O reenvio válido recoloca o cadastro em `PENDENTE` para nova análise e preserva o histórico das decisões. A consulta e a edição parcial de dados cadastrais ficam para uma evolução futura.
+Após reprovação, o responsável pode reenviar o comprovante pelo aplicativo. O reenvio válido recoloca o cadastro em `PENDENTE` para nova análise e preserva o histórico das decisões. Em **Meus dados**, o responsável pode consultar o cadastro e editar contato e endereço.
 
-Comprovantes de cadastros pendentes ficam indisponíveis ao fim do terceiro dia útil após o envio, no horário de Brasília. A rotina de expiração do backend remove os arquivos vencidos. A contagem exclui sábados, domingos e feriados nacionais brasileiros. O aviso de privacidade completo fica para a futura tela **Meus dados**.
+Comprovantes de cadastros pendentes ficam indisponíveis ao fim do terceiro dia útil após o envio, no horário de Brasília. A rotina de expiração do backend remove os arquivos vencidos. A contagem exclui sábados, domingos e feriados nacionais brasileiros. **Meus dados** exibe o aviso de privacidade do piloto.
 
 `comprovantes_cadastro` guarda o arquivo privado da organização ou do doador pessoa física. `analises_cadastro` registra a decisão, o administrador e o motivo obrigatório de reprovação. `notificacoes` guarda avisos internos. A API atualiza a situação, o histórico e a notificação na mesma transação em que remove o comprovante conferido.
 

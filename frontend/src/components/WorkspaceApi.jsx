@@ -16,6 +16,7 @@ export default function WorkspaceApi(props) {
   const [processando, setProcessando] = useState(false);
 
   useEffect(() => {
+    if (rota === '/app/meus-dados') return;
     let ativo = true;
     const buscar = {
       '/app/voluntarios': paginaVoluntarios ? listarVoluntarios : listarDoacoesApi,

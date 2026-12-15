@@ -3,6 +3,7 @@ import NecessidadesOng from './NecessidadesOng.jsx';
 import VoluntariosOng from './VoluntariosOng.jsx';
 import { listarVoluntarios } from '../services/voluntarios.js';
 import WorkspaceLayout from './WorkspaceLayout.jsx';
+import MeusDados from './MeusDados.jsx';
 import { dataLocal, dataMaisDias, filtrarOfertas, formatarData, UNIDADES_ALIMENTO, validarDoacao } from '../utils/formularios.js';
 
 const CHECKS = [
@@ -230,8 +231,14 @@ export default function Workspace({ usuario, tema, alternarTema, rota, navegar, 
     perfil={`${ong ? 'ONG' : 'DOADOR'} · ${usuario.nome}`}
     rotuloSair={`Sair (${ong ? 'ONG' : 'Doador'})`}
     menu={links.map(([path, label]) => <button key={path} type="button" className={`sidebar-link ${rota === path ? 'sidebar-link--active' : ''}`} onClick={() => navegar(path)}>{label}</button>)}
-    acoes={vincularGoogle && <button type="button" className="sidebar-logout" onClick={vincularGoogle}>Vincular Google</button>}
+    acoes={<>
+      <button type="button" aria-current={rota === '/app/meus-dados' ? 'page' : undefined}
+        className={`sidebar-link ${rota === '/app/meus-dados' ? 'sidebar-link--active' : ''}`}
+        onClick={() => navegar('/app/meus-dados')}><span aria-hidden="true">⚙ </span>Meus dados</button>
+      {vincularGoogle && <button type="button" className="sidebar-logout" onClick={vincularGoogle}>Vincular Google</button>}
+    </>}
   >
+      {rota === '/app/meus-dados' ? <MeusDados /> : <>
         {erro && <p className="alert alert--error" role="alert">{erro}</p>}
         {!['/app/nova-doacao', '/app/necessidades', '/app/voluntarios'].includes(rota) && <button type="button" className="btn btn--outline btn--small" disabled={carregando || processando} onClick={recarregar}>Atualizar ofertas</button>}
         {carregando ? <p role="status">Carregando…</p> : ong ? (
@@ -249,5 +256,6 @@ export default function Workspace({ usuario, tema, alternarTema, rota, navegar, 
           rota === '/app/nova-doacao' ? (!catalogo ? <button type="button" className="btn btn--outline" onClick={recarregar}>Carregar formulário</button> : <DoacaoWizard key={usuario.id} publicar={publicar} navigate={navegar} catalogo={catalogo} />) :
           <DashboardDoador usuario={usuario} doacoes={doacoes} navigate={navegar} />
         )}
+      </>}
   </WorkspaceLayout>;
 }

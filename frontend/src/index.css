@@ -35,10 +35,23 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .auth-form{display:flex;flex-direction:column;gap:12px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field label{font-size:12px;font-weight:800;color:var(--text)}
+.field-with-action{position:relative}
+.field .field-with-action input{padding-inline-end:52px}
+.password-visibility{position:absolute;z-index:1;inset-block:2px;inset-inline-end:2px;display:grid;place-items:center;width:44px;border:0;border-radius:10px;background:var(--input);color:var(--text);cursor:pointer}
+.password-visibility:focus-visible{outline:2px solid var(--yellow);outline-offset:-4px}
+.auth-form #senha[autocomplete="current-password"]::-ms-reveal{display:none}
 .field input,.field select,.field textarea,.toolbar input,.toolbar-select{width:100%;height:45px;color:var(--text);background:var(--input);border:1px solid var(--stroke);border-radius:12px;padding:0 12px;outline:none;font-size:13px}
 .field textarea{height:auto;min-height:100px;padding:12px}
 .field input::placeholder,.toolbar input::placeholder{color:var(--sub);opacity:.6}
 .field input:focus,.field select:focus,.toolbar input:focus,.toolbar select:focus{border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,205,60,.12)}
+.auth-form :is(#email,#senha):is(:autofill,:-webkit-autofill){
+  box-shadow:inset 0 0 0 1000px var(--input);
+  -webkit-text-fill-color:var(--text);
+  caret-color:var(--text);
+}
+.auth-form :is(#email,#senha):is(:autofill,:-webkit-autofill):focus{
+  box-shadow:inset 0 0 0 1000px var(--input),0 0 0 2px rgba(255,205,60,.12);
+}
 .field input[aria-invalid=true]{border-color:#ff6257}
 .field-hint{font-size:11px;color:var(--sub);line-height:1.45}
 .field-error{color:#ff796e;font-size:11px;line-height:1.5}

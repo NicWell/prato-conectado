@@ -30,16 +30,18 @@ export function AuthShell({ children, theme, toggleTheme, tipo }) {
     <button type="button" className="theme-switch theme-switch--auth" onClick={toggleTheme}>Modo {theme === 'dark' ? 'claro' : 'escuro'}</button>
   </div>;
 }
-function Field({ id, label, error, hint, ...props }) {
+function Field({ id, label, error, hint, inputAction, ...props }) {
+  const input = <input id={id} name={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined} {...props} />;
   return <div className="field">
     <label htmlFor={id}>{label}</label>
-    <input id={id} name={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined} {...props} />
+    {inputAction ? <div className="field-with-action">{input}{inputAction}</div> : input}
     {hint && !error && <small id={`${id}-hint`} className="field-hint">{hint}</small>}
     {error && <small id={`${id}-error`} className="field-error" role="alert">{error}</small>}
   </div>;
 }
 export function LoginScreen({ theme, toggleTheme, onLogin, onGoogleLogin, navigate, onReset }) {
   const [email, setEmail] = useState(''); const [senha, setSenha] = useState('');
+  const [senhaVisivel, setSenhaVisivel] = useState(false);
   const [erro, setErro] = useState(''); const [enviando, setEnviando] = useState(false);
   async function entrar(e) {
     e.preventDefault(); setErro(''); setEnviando(true);
@@ -49,7 +51,18 @@ export function LoginScreen({ theme, toggleTheme, onLogin, onGoogleLogin, naviga
     <p className="eyebrow">ACESSO À PLATAFORMA</p><h2 className="auth-title">Entrar</h2>
     <form onSubmit={entrar} className="auth-form" noValidate>
       <Field id="email" label="E-mail" type="email" value={email} autoComplete="email" onChange={e => setEmail(e.target.value)} placeholder="seuemail@exemplo.com" required />
-      <Field id="senha" label="Senha" type="password" value={senha} autoComplete="current-password" onChange={e => setSenha(e.target.value)} placeholder="••••••••" required />
+      <Field id="senha" label="Senha" type={senhaVisivel ? 'text' : 'password'} value={senha}
+        autoComplete="current-password" onChange={e => setSenha(e.target.value)} placeholder="••••••••" required
+        inputAction={<button type="button" className="password-visibility" aria-controls="senha"
+          aria-label={senhaVisivel ? 'Ocultar senha' : 'Mostrar senha'}
+          onClick={() => setSenhaVisivel(visivel => !visivel)}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="2.5" />
+            {senhaVisivel && <path d="m4 4 16 16" />}
+          </svg>
+        </button>} />
       <div className="align-end"><button type="button" className="link-button" onClick={onReset}>Esqueci minha senha</button></div>
       {erro && <p className="alert alert--error" role="alert">{erro}</p>}
       <button disabled={enviando} type="submit" className="btn btn--red btn--wide">{enviando ? 'Entrando...' : 'Entrar'}</button>
@@ -122,7 +135,7 @@ function CadastroForm({ theme, toggleTheme, onSubmit, navigate, perfilGoogle = f
 }
 export function RegisterScreen(props) { return <CadastroForm {...props} />; }
 export function CompleteProfileScreen(props) { return <CadastroForm {...props} perfilGoogle />; }
-export function PendingScreen({ usuario, theme, toggleTheme, onLogout, onRefresh, onLink }) {
+export function PendingScreen({ usuario, theme, toggleTheme, onLogout, onRefresh, onLink, onDados }) {
   const [erro, setErro] = useState(''); const [carregando, setCarregando] = useState(false);
   async function atualizar() { setCarregando(true); setErro(''); try { await onRefresh(); } catch (e) { setErro(e.message); } finally { setCarregando(false); } }
   return <AuthShell theme={theme} toggleTheme={toggleTheme} tipo="REGISTER">
@@ -134,11 +147,12 @@ export function PendingScreen({ usuario, theme, toggleTheme, onLogout, onRefresh
       {erro && <p className="alert alert--error" role="alert">{erro}</p>}
       <button type="button" onClick={atualizar} disabled={carregando} className="btn btn--yellow btn--wide">{carregando ? 'Consultando...' : 'Consultar situação'}</button>
       {!usuario.google_vinculado && <button type="button" onClick={onLink} className="btn btn--outline btn--wide">Vincular minha conta Google</button>}
+      <button type="button" onClick={onDados} className="btn btn--outline btn--wide">Meus dados</button>
       <button type="button" onClick={onLogout} className="btn btn--red btn--wide">Sair</button>
     </div>
   </AuthShell>;
 }
-export function RejectedScreen({ usuario, theme, toggleTheme, onLogout, onRefresh }) {
+export function RejectedScreen({ usuario, theme, toggleTheme, onLogout, onRefresh, onDados }) {
   const [erro, setErro] = useState(''); const [loading, setLoading] = useState(false);
   async function atualizar() { setLoading(true); setErro(''); try { await onRefresh(); } catch (e) { setErro(e.message); } finally { setLoading(false); } }
   return <AuthShell theme={theme} toggleTheme={toggleTheme} tipo="REGISTER">
@@ -149,6 +163,7 @@ export function RejectedScreen({ usuario, theme, toggleTheme, onLogout, onRefres
     <div className="pending-status"><span>Status do cadastro</span><strong>Reprovado</strong></div>
     {erro && <p className="alert alert--error" role="alert">{erro}</p>}
     <button type="button" className="btn btn--yellow btn--wide" onClick={atualizar} disabled={loading}>{loading ? 'Consultando...' : 'Consultar situação'}</button>
+    <button type="button" className="btn btn--outline btn--wide" onClick={onDados}>Meus dados</button>
     <button type="button" className="btn btn--outline btn--wide" onClick={onLogout}>Sair</button>
   </AuthShell>;
 }
@@ -167,10 +182,12 @@ export function GoogleLinkScreen({ usuario, theme, toggleTheme, navigate, onVinc
     <button className="btn btn--outline btn--wide" type="button" onClick={() => navigate('/app/inicio')}>Voltar</button>
   </AuthShell>;
 }
-export function ResetScreen({ theme, toggleTheme, navigate }) {
+export function ResetScreen({ theme, toggleTheme, navigate, onGoogleLogin }) {
   return <AuthShell theme={theme} toggleTheme={toggleTheme} tipo="LOGIN">
-    <h2 className="auth-title">Recuperar senha</h2>
-    <p className="alert alert--error" role="status">Para recuperar o acesso, entre em contato com a equipe responsável.</p>
+    <h2 className="auth-title">Recuperar acesso</h2>
+    <p>Se você se cadastrou com o Google, entre com a mesma conta e defina sua senha em Meus dados.</p>
+    <GoogleIdentityButton onCredential={onGoogleLogin} />
+    <p>Para obter ajuda com uma senha esquecida, entre em contato com a equipe responsável.</p>
     <button type="button" className="link-button" onClick={() => navigate('/entrar')}>Voltar para o login</button>
   </AuthShell>;
 }
