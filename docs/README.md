@@ -24,6 +24,8 @@ O PR #20 integrou **Meus dados** à `main` em `194533d`. A entrega incluiu ediç
 
 ## Próximas entregas
 
+O ajuste de confirmação de retirada e as decisões de fechamento estão descritos no [ponto de retomada do frontend](../frontend/README.md#ponto-de-retomada-para-o-frontend).
+
 1. Detalhar os cenários já homologados e ensaiar no navegador o fluxo de doação e a tela **Meus dados** na versão atual.
 2. Registrar o aceite formal na planilha do projeto. Antes do uso real, validar juridicamente a minuta e configurar o canal oficial de privacidade exibido em **Meus dados**.
 

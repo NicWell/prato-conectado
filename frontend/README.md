@@ -53,6 +53,16 @@ Uma conta Google sem senha local pode recuperar o acesso com o mesmo Google e de
 
 Defina `VITE_PRIVACY_CONTACT_EMAIL` para publicar o contato de privacidade do ambiente. No Docker, a variável é usada durante o build do frontend.
 
+## Ponto de retomada para o frontend
+
+A `main` em `dab5adb` é a base da entrega. **Meus dados**, integrado pelo PR #20, foi aceito pelo líder do projeto. O ajuste seguinte está na branch `chore/fechamento-entrega`. O frontend foi reconstruído no Docker local com o ajuste da retirada. Para obter essa mudança em outro ambiente, confira se a branch remota já contém o commit correspondente.
+
+- **Minhas reservas:** a ONG pode reservar antes da janela. O botão **Confirmar retirada** fica desabilitado antes da abertura, habilita no início e volta a ficar desabilitado no término. A tela informa quando a confirmação estará disponível. O componente está em [Workspace.jsx](src/components/Workspace.jsx), e a regra de apresentação em [formularios.js](src/utils/formularios.js). A API continua validando a janela.
+- **Escopo aprovado:** uma oferta contém um item e o recebimento exige checklist positivo. Ofertas com vários itens e registro de triagem inapta com motivo ficam para uma evolução. Consulte as [regras de negócio](../docs/regras_de_negocio.md).
+- **Validação:** 28 testes de frontend, lint e build passaram. No navegador, falta conferir a retirada antes, durante e após a janela e registrar os cenários na [matriz de rastreabilidade](../docs/requisitos_e_rastreabilidade.md#acompanhamento-do-aceite).
+
+Para continuar os ajustes, use a API local em `http://localhost:8000` e o frontend em `http://localhost:5173`. O ajuste da retirada usa os horários já retornados pela API e dispensa nova migration. O banco precisa estar com as migrations até a 009.
+
 ## HU08 — Necessidades e busca de ofertas
 
 No menu **Necessidades**, uma ONG aprovada pode cadastrar, editar e desativar seus registros. Necessidades inativas continuam visíveis para a própria ONG. Em **Doações disponíveis**, os filtros podem ser combinados. A quantidade mínima só compara ofertas na unidade escolhida e a validade mínima inclui a data informada.

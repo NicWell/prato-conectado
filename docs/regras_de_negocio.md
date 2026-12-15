@@ -47,8 +47,9 @@ O [contrato de cadastro](cadastro_real.md) prevalece sobre propostas históricas
 | Integrações externas | Briefing indica ausência inicial de integrações; HU01 requer login Google. | HU01 prevalece para a autenticação; depende de Google OAuth. |
 | HU04, critério 3 | Texto menciona “doador” em uma história de ONG, aparentemente texto reaproveitado. | ONG também inicia `PENDENTE`; confirmar com equipe. |
 | Expiração versus reserva | HU09 diz que doação expirada muda para `ENCERRADA`; não distingue reservada e pendente. | Proposta: encerrar DISPONIVEL e RESERVADA sem retirada; revisão das exceções. |
-| Visibilidade antes do início da coleta | HU09 afirma que ONG só vê doações “dentro da janela válida”. | Interpretar literalmente nesta versão; confirmar se deve permitir descoberta/reserva antecipada. |
-| Checklist concreto | HU07 não lista perguntas, respostas válidas ou tratamento de alimento impróprio. | JSONB e enum APTA/INAPTA; formular checklist após validação com especialista. |
+| Visibilidade antes do início da coleta | HU09 prevê uma janela de retirada. | Decisão aprovada pelo líder: a ONG pode encontrar e reservar uma oferta disponível antes do início. A confirmação de retirada fica disponível a partir da abertura da janela e é bloqueada ao término. |
+| Checklist concreto | HU07 prevê triagem no recebimento. | Decisão aprovada pelo líder: o recebimento exige todos os critérios positivos. O registro de recusa por triagem inapta, com motivo, fica para uma evolução. |
+| Quantidade de itens por oferta | O modelo de dados comporta vários itens. | Decisão aprovada pelo líder: uma oferta contém um item nesta entrega. Ofertas com vários itens ficam para uma evolução. |
 | Google OAuth e administrador | HU01 pede login Google; HU05 pede perfil de administrador. | `usuarios.papel_sistema` inclui ADMINISTRADOR; atribuição segura do papel será administrativa, nunca autodeclarada. |
 | Quantidade e unidade | HU08 exige filtro de quantidade, mas não especifica conversões. | Mostrar a unidade; comparar quantidade apenas se unidade coincidir, até definir conversão. |
 | Perfil responsável | O backlog não explicita múltiplos funcionários com permissão em uma organização. | Uma pessoa responsável por organização no primeiro modelo; associação multiusuário poderá ser implementada depois. |

@@ -2,6 +2,14 @@ import { cnpjValido, formatarCnpj } from './validacoes.js';
 
 export { cnpjValido, formatarCnpj };
 export const UNIDADES_ALIMENTO = ['porções', 'kg', 'unidades', 'litros', 'caixas'];
+
+export function situacaoJanelaRetirada(doacao, agora) {
+  const inicio = Date.parse(doacao.inicio_retirada);
+  const fim = Date.parse(doacao.fim_retirada);
+  if (!Number.isFinite(inicio) || !Number.isFinite(fim) || inicio >= fim) return 'indisponivel';
+  if (agora < inicio) return 'aguardando';
+  return agora < fim ? 'aberta' : 'encerrada';
+}
 export const somenteDigitos = (value = '') => String(value).replace(/\D/g, '');
 export const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
 export const dataLocal = (date = new Date()) => {
