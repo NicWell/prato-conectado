@@ -7,6 +7,9 @@ Administração: `GET /api/admin/cadastros`, `GET /api/admin/cadastros/{perfil}/
 - `POST /api/auth/login` — recebe JSON `{ "email": "...", "senha": "..." }`, devolve token e perfil.
 - `POST /api/auth/cadastro` — cria conta, credencial e perfil `PENDENTE` em transação; retorna `201` com token e usuário. Veja [campos e exemplos](../docs/cadastro_real.md).
 - `GET /api/auth/me` — recebe `Authorization: Bearer <token>`; valida assinatura/expiração e consulta o usuário ativo no banco.
+- `GET /api/auth/meus-dados` — consulta os dados do próprio perfil de participante e informa se existe senha local.
+- `PUT /api/auth/meus-dados` — atualiza e-mail de contato, telefone e endereço usando as validações do cadastro. O e-mail de acesso e o documento cadastrado permanecem os mesmos.
+- `PUT /api/auth/senha` — recebe `nova_senha` e, se já existir credencial local, `senha_atual`. A primeira senha exige uma conta Google vinculada e sessão autenticada.
 - `POST /api/auth/perfil` — conclui o perfil da conta autenticada, sem senha/e-mail/responsável no payload.
 - `POST /api/auth/google/desafio` e `POST /api/auth/google` — desafio OIDC e troca do ID token Google por JWT da aplicação.
 - `POST /api/auth/google/vincular/desafio` e `POST /api/auth/google/vincular` — vinculação autenticada com reconfirmação da senha local.

@@ -146,9 +146,9 @@ e as [orientações da ANPD sobre incidentes](https://www.gov.br/anpd/pt-br/cana
 
 O responsável por uma ONG ou por um cadastro de doador pode reenviar o documento pelo aplicativo na tela que apresenta a reprovação e sua justificativa. Após um reenvio válido, o cadastro volta para `PENDENTE` e entra novamente na fila de análise do painel. A decisão anterior permanece no histórico e as operações de doação continuam bloqueadas até a aprovação.
 
-A futura área **Meus dados** permitirá que ONGs e doadores consultem seus dados e editem
-os campos que a equipe definir como alteráveis. Ela também dará acesso ao aviso de
-privacidade e ao canal para exercer os direitos do titular. A tela de envio informa
+A área **Meus dados** permite que ONGs e doadores consultem o cadastro e editem contato
+e endereço. Ela exibe o aviso acadêmico de privacidade e disponibiliza o canal de contato
+quando `VITE_PRIVACY_CONTACT_EMAIL` estiver configurado. A tela de envio informa
 a finalidade da coleta e as regras de descarte por decisão ou vencimento.
 
 Os testes em `backend/tests/test_admin.py` cobrem login, conta única, controle de acesso,

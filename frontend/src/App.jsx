@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CompleteProfileScreen, GoogleLinkScreen, LoginScreen, PendingScreen, RegisterScreen, RejectedScreen, ResetScreen } from './components/AuthScreens.jsx';
+import { AuthShell, CompleteProfileScreen, GoogleLinkScreen, LoginScreen, PendingScreen, RegisterScreen, RejectedScreen, ResetScreen } from './components/AuthScreens.jsx';
 import WorkspaceApi from './components/WorkspaceApi.jsx';
+import MeusDados from './components/MeusDados.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 import TermoCadastro from './components/TermoCadastro.jsx';
 import { destino, perfilIncompleto } from './utils/sessao.js';
@@ -48,9 +49,10 @@ export default function App() {
     const u = await loginApi(email, senha);
     atualizarDados(); navegar(destino(u));
   };
-  const entrarGoogle = async (desafio, token) => {
+  const entrarGoogle = async (desafio, token, recuperar = false) => {
     const u = await loginGoogleApi(desafio, token);
-    atualizarDados(); navegar(destino(u));
+    atualizarDados();
+    navegar(recuperar && !perfilIncompleto(u) && u.papel_sistema !== 'ADMINISTRADOR' ? '/app/meus-dados' : destino(u));
   };
   const vincular = async (desafio, token, senha) => {
     const u = await vincularGoogleApi(desafio, token, senha);
@@ -84,11 +86,17 @@ export default function App() {
     tela = <GoogleLinkScreen usuario={usuario} theme={tema} toggleTheme={alternarTema} navigate={navegar} onVincular={vincular} />;
   } else if (usuario && perfilIncompleto(usuario)) {
     tela = <CompleteProfileScreen key={usuario.usuario_id || usuario.id} usuario={usuario} theme={tema} toggleTheme={alternarTema} onSubmit={completarPerfil} navigate={navegar} />;
+  } else if (usuario && rota === '/app/meus-dados' && usuario.status !== 'APROVADA') {
+    verificarTermo = usuario.status === 'PENDENTE';
+    tela = <AuthShell theme={tema} toggleTheme={alternarTema} tipo="REGISTER">
+      <MeusDados key={usuario.id} />
+      <button type="button" className="btn btn--outline btn--wide" onClick={() => navegar(destino(usuario))}>Voltar para a situação do cadastro</button>
+    </AuthShell>;
   } else if (usuario?.status === 'REPROVADA' || usuario?.status === 'REPROVADO') {
-    tela = <RejectedScreen usuario={usuario} theme={tema} toggleTheme={alternarTema} onLogout={sair} onRefresh={consultarSituacao} />;
+    tela = <RejectedScreen usuario={usuario} theme={tema} toggleTheme={alternarTema} onLogout={sair} onRefresh={consultarSituacao} onDados={() => navegar('/app/meus-dados')} />;
   } else if (usuario?.status === 'PENDENTE') {
     verificarTermo = true;
-    tela = <PendingScreen usuario={usuario} theme={tema} toggleTheme={alternarTema} onLogout={sair} onRefresh={consultarSituacao} onLink={() => navegar('/vincular-google')} />;
+    tela = <PendingScreen usuario={usuario} theme={tema} toggleTheme={alternarTema} onLogout={sair} onRefresh={consultarSituacao} onLink={() => navegar('/vincular-google')} onDados={() => navegar('/app/meus-dados')} />;
   } else if (usuario?.status === 'APROVADA') {
     verificarTermo = true;
     const rotaApp = rota.startsWith('/app/') ? rota : '/app/inicio';
@@ -96,7 +104,7 @@ export default function App() {
   } else if (rota === '/cadastro') {
     tela = <RegisterScreen theme={tema} toggleTheme={alternarTema} onSubmit={cadastrar} navigate={navegar} />;
   } else if (rota === '/recuperar-senha') {
-    tela = <ResetScreen theme={tema} toggleTheme={alternarTema} navigate={navegar} />;
+    tela = <ResetScreen theme={tema} toggleTheme={alternarTema} navigate={navegar} onGoogleLogin={(desafio, token) => entrarGoogle(desafio, token, true)} />;
   } else {
     tela = <LoginScreen theme={tema} toggleTheme={alternarTema} onLogin={entrar} onGoogleLogin={entrarGoogle} navigate={navegar} onReset={() => navegar('/recuperar-senha')} />;
   }

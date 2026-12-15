@@ -45,6 +45,14 @@ Esse Compose precisa de uma API acessível pelo navegador. Use outra porta caso 
 
 JWT da aplicação fica no `sessionStorage`; ID token Google não é persistido. Logout local não revoga o JWT no servidor.
 
+## Meus dados
+
+O botão **Meus dados** fica junto ao rodapé do menu lateral de doadores e ONGs. Cadastros pendentes ou reprovados também têm acesso pela tela de situação. E-mail de contato, telefone e endereço podem ser editados. A alteração mantém a situação cadastral, o CPF/CNPJ, o nome cadastrado e o e-mail de login.
+
+Uma conta Google sem senha local pode recuperar o acesso com o mesmo Google e definir sua primeira senha. A troca da senha local exige a senha atual. A redefinição de uma senha local esquecida por e-mail segue pendente.
+
+Defina `VITE_PRIVACY_CONTACT_EMAIL` para publicar o contato de privacidade do ambiente. No Docker, a variável é usada durante o build do frontend.
+
 ## HU08 — Necessidades e busca de ofertas
 
 No menu **Necessidades**, uma ONG aprovada pode cadastrar, editar e desativar seus registros. Necessidades inativas continuam visíveis para a própria ONG. Em **Doações disponíveis**, os filtros podem ser combinados. A quantidade mínima só compara ofertas na unidade escolhida e a validade mínima inclui a data informada.

@@ -77,4 +77,4 @@ Consulte o [painel administrativo](painel_administrativo.md) para os formatos, a
 
 ## Limites
 
-Google autentica a conta e permite completar o perfil pelo endpoint protegido `/api/auth/perfil`, com os mesmos campos de perfil, exceto `email`, `senha` e `responsavel`. A vinculação com uma conta local exige JWT, senha atual e identidade Google verificada. A edição parcial do cadastro, a recuperação de senha e a revogação de token no servidor seguem pendentes.
+Google autentica a conta e permite completar o perfil pelo endpoint protegido `/api/auth/perfil`, com os mesmos campos de perfil, exceto `email`, `senha` e `responsavel`. A vinculação com uma conta local exige JWT, senha atual e identidade Google verificada. **Meus dados** permite editar contato e endereço, além de definir ou alterar a senha na sessão. A redefinição de senha esquecida por e-mail e a revogação de token no servidor seguem pendentes.

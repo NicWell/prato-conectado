@@ -1,17 +1,18 @@
 from uuid import UUID
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from app.core.config import settings
-from app.core.security import issue_access_token, read_access_token, verify_password
+from app.core.security import hash_password, issue_access_token, read_access_token, verify_password
 from app.db.session import get_db
 from app.models import AnaliseCadastro, CredencialLocal, DoadorPessoaFisica, Organizacao, Usuario
 from app.schemas.cadastro import CadastroPayload, PerfilPayload
 from app.schemas.comprovantes import ComprovantePublico
+from app.schemas.meus_dados import AlterarSenha, DadosEditaveis, MeusDados
 from app.services.cadastro import CadastroDuplicado, cadastrar_conta, completar_perfil
 from app.services import comprovantes
 
@@ -140,6 +141,57 @@ def perfil_participante(db, usuario):
         raise HTTPException(403, "A operação exige um perfil de participante.")
     modelo = DoadorPessoaFisica if perfil.perfil == "PESSOA_FISICA" else Organizacao
     return modelo, UUID(perfil.id)
+
+
+def dados_participante(db, usuario, cadastro):
+    pessoa_fisica = isinstance(cadastro, DoadorPessoaFisica)
+    return MeusDados(
+        **{campo: getattr(cadastro, campo) for campo in DadosEditaveis.model_fields},
+        nome=cadastro.nome, responsavel=usuario.nome, email=usuario.email,
+        perfil="PESSOA_FISICA" if pessoa_fisica else ("ONG" if cadastro.tipo == "ONG" else "EMPRESA"),
+        documento=cadastro.cpf if pessoa_fisica else cadastro.cnpj,
+        status=cadastro.status_verificacao, google_vinculado=usuario.google_sub is not None,
+        tem_senha=db.get(CredencialLocal, usuario.id) is not None,
+    )
+
+
+@router.get("/meus-dados", response_model=MeusDados)
+def consultar_meus_dados(resposta: Response, usuario: Usuario = Depends(current_user), db: Session = Depends(get_db)):
+    resposta.headers["Cache-Control"] = "no-store"
+    modelo, cadastro_id = perfil_participante(db, usuario)
+    return dados_participante(db, usuario, db.get(modelo, cadastro_id))
+
+
+@router.put("/meus-dados", response_model=MeusDados)
+def atualizar_meus_dados(dados: DadosEditaveis, resposta: Response, usuario: Usuario = Depends(current_user),
+                        db: Session = Depends(get_db)):
+    modelo, cadastro_id = perfil_participante(db, usuario)
+    cadastro = db.get(modelo, cadastro_id)
+    for campo, valor in dados.model_dump().items():
+        setattr(cadastro, campo, valor)
+    db.commit()
+    resposta.headers["Cache-Control"] = "no-store"
+    return dados_participante(db, usuario, cadastro)
+
+
+@router.put("/senha", status_code=204)
+def alterar_senha(dados: AlterarSenha, usuario: Usuario = Depends(current_user),
+                  db: Session = Depends(get_db)):
+    # Serializa a criação da primeira credencial e alterações concorrentes.
+    conta = db.scalar(select(Usuario).where(Usuario.id == usuario.id, Usuario.ativo).with_for_update())
+    if conta is None:
+        raise HTTPException(403, "Conta indisponível.")
+    credencial = db.get(CredencialLocal, conta.id)
+    if credencial:
+        if not dados.senha_atual or not verify_password(dados.senha_atual, credencial.senha_hash):
+            raise HTTPException(403, "Informe a senha atual correta.")
+        credencial.senha_hash = hash_password(dados.nova_senha)
+        credencial.atualizado_em = func.now()
+    else:
+        if not conta.google_sub or dados.senha_atual is not None:
+            raise HTTPException(403, "Entre com sua conta Google vinculada para definir a primeira senha.")
+        db.add(CredencialLocal(usuario_id=conta.id, senha_hash=hash_password(dados.nova_senha)))
+    db.commit()
 
 
 @router.get("/comprovante", response_model=ComprovantePublico | None)

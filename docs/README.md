@@ -21,7 +21,7 @@ Na branch `feat/hu05-revisao-documental`, o cadastro ganhou envio opcional de co
 ## Próximas entregas
 
 1. Homologar no navegador o aceite cadastral da HU07 e o envio opcional, reenvio, download privado, conferência e descarte após decisão ou vencimento da HU05.
-2. Registrar o aceite formal na planilha do projeto. Validar juridicamente a minuta antes do uso real e publicar o aviso de privacidade na futura tela **Meus dados**.
+2. Registrar o aceite formal na planilha do projeto. Antes do uso real, validar juridicamente a minuta e configurar o canal oficial de privacidade exibido em **Meus dados**.
 
 A recuperação de senha pela API segue pendente.
 
